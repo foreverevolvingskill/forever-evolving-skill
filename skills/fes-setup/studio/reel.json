@@ -1,0 +1,8 @@
+{
+  "beats": [
+    {"obj": "Bounce", "cap": "Squash and stretch", "sub": "weight"},
+    {"obj": "Hammer", "cap": "Anticipation", "sub": "wind up first"},
+    {"obj": "Arc", "cap": "Arcs", "sub": "nothing moves straight"},
+    {"obj": "Timing", "cap": "Timing", "sub": "heavy vs light"}
+  ]
+}

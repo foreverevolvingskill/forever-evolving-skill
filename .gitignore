@@ -1,0 +1,10 @@
+node_modules/
+out/
+.fes/
+.env
+consent.json
+profile.json
+brand.json
+*.mp4
+*.mov
+.DS_Store

@@ -1,0 +1,50 @@
+---
+name: fes-principles
+description: The 12 classic animation principles as glowing wireframe beats, with the object that proves each one. Use when choosing an object for a reel beat, when the user asks "which animation principle", "why does this look stiff", "make it feel alive", wants to learn or teach animation, or wants a reel that shows the principles themselves.
+---
+
+# Forever Evolving Skill: animation principles
+
+Motion is what makes a reel feel expensive. These twelve principles come from the classic hand-drawn animation tradition and are common knowledge among animators. Each beat in a reel should prove one of them, and you should be able to name which.
+
+## Built-in beats (use the name in `reel.json` as `obj`)
+
+| `obj` | Principle | What you see |
+|---|---|---|
+| `Bounce` | Squash and stretch | a ball stretches in the air and flattens on contact, keeping its volume |
+| `Hammer` | Anticipation | a hammer pulls back and holds before it strikes |
+| `Track` | Slow in, slow out | a linear ball next to an eased ball, with a spacing chart of dots |
+| `Pole` | Follow-through | a jointed pole where each joint lags and rings after the stop |
+| `Arc` | Arcs | a thrown ball leaving fading dots along a curve |
+| `Timing` | Timing | a heavy box drops fast, a light balloon floats and sways |
+
+## Not built yet (write them in `src/my/` when a reel needs one)
+
+| Principle | Object and proof |
+|---|---|
+| Staging | one lit object in a dark room while the rest dims |
+| Straight ahead and pose to pose | a line drawing itself next to keyframe ghosts |
+| Secondary action | a walking cube with a tail that wags on its own |
+| Exaggeration | the same bounce at 1x, then at 1.6x squash |
+| Solid drawing | a rotating cube whose lines keep perspective |
+| Appeal | a simple creature face that blinks, eyes leading the head |
+
+## Using a principle to tell a story
+
+A principle is also a meaning. Pick the object by what the beat has to say:
+
+| The beat says | Reach for |
+|---|---|
+| pressure, impact, a hit | `Bounce` |
+| something is about to happen | `Hammer` |
+| slow start, fast middle, effort | `Track` |
+| consequences that arrive late | `Pole` |
+| a journey, a trajectory, growth | `Arc` |
+| heavy against light, two outcomes | `Timing` |
+
+## Look rules
+
+- Pure black, white glowing lines, no other colour in the scene. Gold is the brand colour and appears only on the preview sheet and the progress bar.
+- The camera sits above and in front, so the floor rings read as 3D. A slow turn per beat gives depth.
+- Each beat slides out through the top and the next slides in from below. No hard cuts.
+- Objects that touch must rest on each other. Nothing passes through anything, and every exit needs a cause.

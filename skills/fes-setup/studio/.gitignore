@@ -1,0 +1,5 @@
+node_modules/
+out/
+.fes/
+*.mp4
+*.mov

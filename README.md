@@ -1,0 +1,64 @@
+# Forever Evolving Skill (free)
+
+**Talk. Get a reel.**
+
+You say one idea. The skill shows you four frames. You put in your earphones and tell those frames as a story. It renders a vertical reel in a glowing wireframe look, on your own computer.
+
+It runs inside Claude Code, and it is written as plain skill folders so other AI coding agents can read it too.
+
+## Install (about 5 minutes)
+
+1. Open Claude Code.
+2. Make a new empty project folder and open it.
+3. Type: `/plugin marketplace add OWNER/forever-evolving-skill`
+4. Type: `/plugin install forever-evolving-skill@forever-evolving-skill`
+5. Say: `set up the forever evolving skill`
+
+You need Node.js 18 or newer (nodejs.org). The setup tells you if it is missing.
+
+## Make a reel
+
+Say something like:
+
+> make a reel about why the first week of a habit is the hardest
+
+1. It plans 4 to 6 beats, one object each.
+2. It shows you one image with four numbered frames.
+3. You tell the frames as a story, by voice or by typing.
+4. It renders `fes-studio/out/reel.mp4`.
+
+Every step is one short line, a picture and three buttons. Click one, or just talk. A progress bar with a real timer shows where it is.
+
+## Update
+
+Type `/update-skill`. It pulls the newest version and refreshes the kit. Your own beats and reels are never touched.
+
+## What is inside
+
+| Skill | What it does |
+|---|---|
+| `fes-setup` | installs the studio once |
+| `fes-reel` | idea, four frames, your story, finished reel |
+| `fes-principles` | the 12 animation principles as one-object beats, six built in |
+
+## Free and premium
+
+**Free** is this: black and white reels in the glowing line look, the four-frame sketchboard, your own voice or captions. It works fully and it is yours to keep.
+
+**Premium** is the same skill tailored to you: your colours, fonts and tone, more looks, and updates that come from real results.
+
+No watermark. Tag **@foreverevolvingskill** on Instagram and your reel can be reposted on the showcase.
+
+## Privacy
+
+Everything runs on your computer. This edition sends nothing anywhere: no analytics, no stories, no voice.
+
+## Licence
+
+Free to use, including for your business. You may not sell or repackage the skill itself. See `LICENSE.md`.
+
+## Other licences you should know about
+
+- Remotion, the video engine, is free for individuals and for companies of up to three people. Larger companies need their own licence: remotion.dev/license
+- No music is included. Add music in the app you post from.
+- Reels made with AI tools may need an AI label on some platforms. Check the rules of the platform you post on.
