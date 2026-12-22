@@ -1,40 +1,65 @@
-// Forever Evolving Skill: the object library. 2,000+ line icons (Lucide, ISC licence) that draw themselves on as glowing lines.
-// Use in reel.json as {"obj": "icon:scissors"}. Find names with: node objects.mjs find <word>
+// Forever Evolving Skill: the object library. Over 7,000 line icons that draw themselves on as glowing lines:
+// Lucide (ISC licence) as "icon:scissors" and Tabler outline (MIT licence) as "icon:tabler/razor".
+// Find names with: node objects.mjs find <word>
 // Owned by the skill and replaced by /update-skill.
 import React, {useMemo} from 'react';
 import nodes from 'lucide-static/icon-nodes.json';
+import tabler from '@iconify-json/tabler/icons.json';
 import {svgPathProperties} from 'svg-path-properties';
 import {FloorDisc, Ln, ShadowRing, tween, type V3} from './WireKit';
 
 type Node = [string, Record<string, string>];
-const ICONS = nodes as unknown as Record<string, Node[]>;
+const LUCIDE = nodes as unknown as Record<string, Node[]>;
+const TABLER = (tabler as unknown as {icons: Record<string, {body: string}>}).icons;
+/** an icon body such as <g fill="none"><path d="..."/></g> into [tag, attributes] pairs; shapes with stroke="none" are skipped */
+const parseBody = (body: string): Node[] => {
+  const out: Node[] = [];
+  const re = /<(path|circle|ellipse|line|rect|polyline|polygon)\b([^>]*?)\/?>/g;
+  for (let m = re.exec(body); m; m = re.exec(body)) {
+    const attrs: Record<string, string> = {};
+    const ar = /([a-zA-Z:-]+)="([^"]*)"/g;
+    for (let a = ar.exec(m[2]); a; a = ar.exec(m[2])) attrs[a[1]] = a[2];
+    if (attrs.stroke !== 'none') out.push([m[1], attrs]);
+  }
+  return out;
+};
+/** brand logos (trademarks) and filled variants are never offered */
+const tablerOk = (n: string) => Boolean(TABLER[n]) && !n.startsWith('brand-') && !n.includes('filled');
+const lookup = (name: string): Node[] | null => {
+  if (name.startsWith('tabler/')) { const n = name.slice(7); return tablerOk(n) ? parseBody(TABLER[n].body) : null; }
+  return LUCIDE[name] ?? null;
+};
 const SIZE = 3.3; //                      world units for the 24 x 24 icon box
 const STEP = 0.35; //                     sampling step along a path, in icon units
 const num = (v: string | undefined, d = 0) => (v === undefined ? d : parseFloat(v));
 const world = (x: number, y: number): V3 => [((x - 12) / 24) * SIZE, ((24 - y) / 24) * SIZE + 0.25, 0];
 
 const sample = (d: string): V3[][] => {
-  // one polyline per sub-path, so pen lifts stay lifts
-  return d.split(/(?=[Mm])/).filter((s) => s.trim()).reduce<{out: V3[][]; last: [number, number]}>((acc, part, i, all) => {
-    let seg = part;
-    if (/^m/.test(part) && i > 0) seg = `M${acc.last[0]} ${acc.last[1]}` + part; // relative move after a previous sub-path
-    try {
-      const p = new svgPathProperties(seg);
-      const len = p.getTotalLength();
-      const n = Math.max(2, Math.ceil(len / STEP));
-      const pts: V3[] = [];
-      for (let k = 0; k <= n; k++) { const q = p.getPointAtLength((len * k) / n); pts.push(world(q.x, q.y)); acc.last = [q.x, q.y]; }
-      if (len > 0.01) acc.out.push(pts);
-    } catch { /* skip a sub-path the sampler cannot read */ }
-    return acc;
-  }, {out: [], last: [0, 0]}).out;
+  // Walk the whole outline at small steps. Where the pen lifts and lands somewhere else, two neighbouring samples are
+  // far apart: start a new line there, so lifts stay lifts and no stray stroke joins separate shapes.
+  const out: V3[][] = [];
+  try {
+    const p = new svgPathProperties(d);
+    const len = p.getTotalLength();
+    if (len < 0.01) return out;
+    const n = Math.max(2, Math.ceil(len / STEP));
+    const gap = (len / n) * 1.6 + 0.02;
+    let cur: V3[] = [], last: {x: number; y: number} | null = null;
+    for (let k = 0; k <= n; k++) {
+      const q = p.getPointAtLength((len * k) / n);
+      if (last && Math.hypot(q.x - last.x, q.y - last.y) > gap) { if (cur.length > 1) out.push(cur); cur = []; }
+      cur.push(world(q.x, q.y)); last = q;
+    }
+    if (cur.length > 1) out.push(cur);
+  } catch { /* skip an outline the sampler cannot read */ }
+  return out;
 };
 const ellipse = (cx: number, cy: number, rx: number, ry: number): V3[] =>
   Array.from({length: 41}, (_, i) => { const a = (i / 40) * Math.PI * 2; return world(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry); });
 
 /** every stroke of an icon as polylines in world space */
 export const iconStrokes = (name: string): V3[][] => {
-  const list = ICONS[name];
+  const list = lookup(name);
   if (!list) throw new Error(`No icon called "${name}". Find one with: node objects.mjs find <word>`);
   const out: V3[][] = [];
   for (const [tag, a] of list) {
@@ -89,4 +114,4 @@ export const IconObj: React.FC<{name: string; f: number; first?: boolean}> = ({n
     </>
   );
 };
-export const hasIcon = (name: string) => Boolean(ICONS[name]);
+export const hasIcon = (name: string) => Boolean(lookup(name));

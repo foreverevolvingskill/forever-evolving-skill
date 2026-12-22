@@ -22,7 +22,7 @@ Before writing or changing any motion, read `craft.md` (next to this file): the 
 
 ## The object library
 
-Over 2,000 line icons are ready as objects: `node objects.mjs find <word>` inside `fes-studio`, then `"obj": "icon:<name>"`. An icon draws itself on, arrives with a small overshoot and breathes during the hold. Use icons for things and the animated beats above for actions.
+Over 7,000 line icons are ready as objects: `node objects.mjs find <word>` inside `fes-studio`, then use the name exactly as listed (`"obj": "icon:scissors"`, `"obj": "icon:tabler/razor"`). An icon draws itself on, arrives with a small overshoot and breathes during the hold. Use icons for things and the animated beats above for actions.
 
 ## Not built yet (write them in `src/my/` when a reel needs one)
 

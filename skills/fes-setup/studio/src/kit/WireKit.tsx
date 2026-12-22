@@ -5,6 +5,9 @@ import {AbsoluteFill, Easing, interpolate} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {Line} from '@react-three/drei';
 import * as THREE from 'three';
+import {CAPTION_FONT, loadCaptionFont} from './LocalFont';
+
+loadCaptionFont();
 
 export const TAU = Math.PI * 2;
 export const WIRE = '#F4F7FF';
@@ -143,7 +146,7 @@ export const Cap: React.FC<{lf: number; len: number; text: string; sub?: string;
   );
   return (
     <div style={{position: 'absolute', left: 80, right: 130, bottom: 690, textAlign: 'center', opacity: o, transform: `translateY(${y}px)`,
-      color: '#F4F7FF', fontFamily: `${font ? `${font}, ` : ''}Poppins, "Helvetica Neue", Arial, sans-serif`, fontWeight: 300, fontSize: 58, letterSpacing: 1}}>
+      color: '#F4F7FF', fontFamily: `${font ? `${font}, ` : ''}"${CAPTION_FONT}", "Helvetica Neue", Arial, sans-serif`, fontWeight: 300, fontSize: 58, letterSpacing: 1}}>
       {body}
       {sub && <div style={{marginTop: 16, fontSize: 34, opacity: 0.6, letterSpacing: 3, textTransform: 'uppercase'}}>{sub}</div>}
     </div>
