@@ -7,6 +7,9 @@ Installed on your computer by setup (not copied into this repository):
 | Remotion | Remotion licence: free for individuals and companies of up to 3 people; larger companies need a company licence (remotion.dev/license) | Rendering the video |
 | three.js, @react-three/fiber, @react-three/drei | MIT | 3D drawing |
 | React | MIT | Building the scenes |
+| TypeScript | Apache 2.0 | Checking the code |
+| Chrome Headless Shell (downloaded by Remotion on first render) | BSD-style Chromium licences | Drawing each frame |
+| FFmpeg build shipped with Remotion | LGPL | Encoding the video and levelling sound |
 | lucide-static (Lucide icons) | ISC. Some icons derive from Feather (MIT) | The object library |
 | @iconify-json/tabler (Tabler Icons, outline only; brand icons are never used) | MIT | More objects for the library |
 | svg-path-properties | ISC | Turning icon outlines into lines |

@@ -1,4 +1,4 @@
-// Forever Evolving Skill brand tokens and the end card shown on reels made with the free version.
+// Forever Evolving Skill brand tokens. The end card below is off by default: reels carry no watermark.
 import React from 'react';
 import {AbsoluteFill, interpolate} from 'remotion';
 

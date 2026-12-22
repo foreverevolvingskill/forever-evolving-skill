@@ -29,7 +29,7 @@ const lookup = (name: string): Node[] | null => {
   if (name.startsWith('tabler/')) { const n = name.slice(7); return tablerOk(n) ? parseBody(TABLER[n].body) : null; }
   return LUCIDE[name] ?? null;
 };
-const SIZE = 3.3; //                      world units for the 24 x 24 icon box
+const SIZE = 4.1; //                      world units for the 24 x 24 icon box
 const STEP = 0.35; //                     sampling step along a path, in icon units
 const num = (v: string | undefined, d = 0) => (v === undefined ? d : parseFloat(v));
 const world = (x: number, y: number): V3 => [((x - 12) / 24) * SIZE, ((24 - y) / 24) * SIZE + 0.25, 0];

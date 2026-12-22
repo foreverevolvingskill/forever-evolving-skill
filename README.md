@@ -2,11 +2,11 @@
 
 **Talk. Get a reel.**
 
-You say one idea. The skill shows you four frames. You put in your earphones and tell those frames as a story. It renders a vertical reel in a glowing wireframe look, on your own computer.
+You say one idea. The skill shows you a numbered frame for every scene. You tell those frames as a story, by voice or by typing. It renders a vertical reel in a glowing wireframe look, on your own computer.
 
 It runs inside Claude Code, and it is written as plain skill folders so other AI coding agents can read it too.
 
-## Install (about 5 minutes)
+## Install (10 to 15 minutes the first time)
 
 1. Open the Claude desktop app. Go to **Plugins**, **Add**, **Upload plugin** and choose the zip.
 2. Open Claude Code in a new empty folder.
@@ -14,7 +14,7 @@ It runs inside Claude Code, and it is written as plain skill folders so other AI
 
 On GitHub it is one line instead: `/plugin install OWNER/forever-evolving-skill`.
 
-You need a paid Claude plan and Node.js 18 or newer (nodejs.org). Setup tells you if anything is missing.
+You need a paid Claude plan and Node.js 18 or newer (nodejs.org). On Windows, Git for Windows (git-scm.com) is recommended. Setup tells you if anything is missing. Most of the time is one download that happens only once.
 
 ## Make a reel
 
@@ -23,7 +23,7 @@ Say something like:
 > make a reel about why the first week of a habit is the hardest
 
 1. It plans 4 to 6 beats, one object each.
-2. It shows you one image with four numbered frames.
+2. It shows you one image with a numbered frame for every scene.
 3. You tell the frames as a story, by voice or by typing.
 4. It renders `fes-studio/out/reel.mp4`.
 
@@ -38,7 +38,7 @@ Type `/update-skill`. It pulls the newest version and refreshes the kit. Your ow
 | Skill | What it does |
 |---|---|
 | `fes-setup` | installs the studio once |
-| `fes-reel` | idea, four frames, your story, finished reel |
+| `fes-reel` | idea, numbered frames, your story, finished reel |
 | `fes-principles` | the 12 animation principles as one-object beats, six built in |
 
 ## Free and premium

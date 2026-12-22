@@ -14,7 +14,7 @@ const BY_NAME = new Map((manifest as Entry[]).map((m) => [m.name, m]));
 export const hasModel = (name: string) => BY_NAME.has(name);
 
 const cache = new Map<string, THREE.Group>();
-const SIZE = 3.0; //                                   the model is scaled so its largest side is this many world units
+const SIZE = 3.7; //                                   the model is scaled so its largest side is this many world units
 
 /** load once, and hold the render until the model has actually been drawn (not just fetched) */
 const useModel = (name: string) => {

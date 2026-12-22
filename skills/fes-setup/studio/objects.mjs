@@ -12,6 +12,9 @@ let tags = {};
 try { tags = JSON.parse(fs.readFileSync(path.join(lib, 'tags.json'), 'utf8')); } catch { console.log('The object library is not installed yet. Run setup first.'); process.exit(1); }
 let tabler = [];
 try { tabler = Object.keys(JSON.parse(fs.readFileSync(path.join(here, 'node_modules', '@iconify-json', 'tabler', 'icons.json'), 'utf8')).icons).filter((n) => !n.startsWith('brand-') && !n.includes('filled')); } catch { /* second icon set not installed: search the first only */ }
+// which look is in use: in the line look only props that read as outlines are offered, and icons are listed first
+let solid = false;
+try { solid = (JSON.parse(fs.readFileSync(path.join(here, 'reel.json'), 'utf8')).style ?? JSON.parse(fs.readFileSync(path.join(here, 'profile.json'), 'utf8')).style) === 'solid'; } catch { try { solid = JSON.parse(fs.readFileSync(path.join(here, 'profile.json'), 'utf8')).style === 'solid'; } catch { /* line look */ } }
 let models = [];
 try { models = JSON.parse(fs.readFileSync(path.join(here, 'public', 'models', 'manifest.json'), 'utf8')); } catch { /* no 3D props in this copy */ }
 const BUILT_IN = {Bounce: 'ball bounce weight impact pressure', Hammer: 'hammer hit strike build anticipation', Track: 'slow fast ease speed effort', Pole: 'spring late consequence follow', Arc: 'throw journey growth trajectory', Timing: 'heavy light box balloon compare'};
@@ -34,6 +37,7 @@ const rank = () => [...Object.entries(tags).map(([name, list]) => [name, score(n
 let hits = rank();
 if (!hits.length) { const more = q.flatMap((w) => RELATED[w] ?? []); if (more.length) { console.log(`Nothing is called "${q.join(' ')}". Nearest:`); q.splice(0, q.length, ...more); hits = rank(); } }
 for (const [name, words2] of Object.entries(BUILT_IN)) if (q.some((w) => words2.includes(w) || name.toLowerCase() === w)) console.log(`${name}  (built-in animated beat)`);
-for (const m of models.map((m) => [m, score(m.name, m.tags)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).slice(0, 4)) console.log(`model:${m[0].name}  (3D prop: ${m[0].tags.slice(0, 3).join(', ')})`);
+if (solid) { for (const m of models.filter((m) => solid || m.lines !== false).map((m) => [m, score(m.name, m.tags)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).slice(0, 4)) console.log(`model:${m[0].name}  (3D prop: ${m[0].tags.slice(0, 3).join(', ')})`); }
 for (const [name] of hits) console.log(`icon:${name}${tags[name] ? `  (${tags[name].slice(0, 4).join(', ')})` : ''}`);
+if (!solid) { for (const m of models.filter((m) => solid || m.lines !== false).map((m) => [m, score(m.name, m.tags)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).slice(0, 4)) console.log(`model:${m[0].name}  (3D prop: ${m[0].tags.slice(0, 3).join(', ')})`); }
 if (!hits.length) console.log('No ready object for that word. Try a related one: what it is made of (bread -> wheat), where it is found (bread -> store), or its shape (loaf -> croissant, cake). If nothing honest fits, draw a simple one in src/my/.');

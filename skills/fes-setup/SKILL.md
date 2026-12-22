@@ -23,15 +23,15 @@ Copy the `studio/` folder next to this file to `./fes-studio`. **Every command f
 
 | Step | Do | Label | Say or show |
 |---|---|---|---|
-| 1 | `npm install`. Before starting, say once: "This first install takes a few minutes." | `installed` | the progress line |
+| 1 | `npm install`. Before starting, say once: "This first install takes 5 to 10 minutes. You only do it once." | `installed` | the progress line |
 | 2 | `node sound.mjs`, then `npx tsc --noEmit`, then `node check.mjs` | `checked` | the progress line and the checklist output, as printed |
 | 3 | The two questions below | `about you` | the questions |
-| 4 | `node frames.mjs` (the first run downloads a small browser, about a minute; say "One more minute." before it) | `first preview` | the progress line and `out/frames/sheet.png` |
+| 4 | `node frames.mjs` (the first run downloads a small browser and can take a few minutes; say "Almost there, one last download." before it) | `first preview` | the progress line and `out/frames/sheet.png` |
 | 5 | `node fes.mjs done "studio ready"` | (done) | the finished line and the last menu |
 
 Never relay what commands print (install notices, render progress, warnings) except the lines named above.
 
-The preview is rendered once, in step 4. It is a four-frame picture of how the skill works (say one idea, see it as frames, tell the story, get your reel).
+The preview is rendered once, in step 4. It is a picture of how the skill works, one frame per step (say one idea, see it as frames, tell the story, get your reel).
 
 ## Step 3: two questions
 
