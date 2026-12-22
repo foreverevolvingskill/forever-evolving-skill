@@ -1,8 +1,14 @@
+![Forever Evolving Skill: Talk. Get a reel.](docs/banner.png)
+
 # Forever Evolving Skill (free)
 
 **Talk. Get a reel.**
 
 You say one idea. The skill shows you a numbered frame for every scene. You tell those frames as a story, by voice or by typing. It renders a vertical reel in a glowing wireframe look, on your own computer.
+
+<img src="docs/sketchboard.png" alt="A real preview from the skill: five numbered frames for a burger place reel, in orange glowing lines" width="360">
+
+*A real preview the skill made for "a reel about my burger place".*
 
 It runs inside Claude Code, and it is written as plain skill folders so other AI coding agents can read it too.
 
@@ -63,3 +69,7 @@ Free to use, including for your business. You may not sell or repackage the skil
 - Four piano tracks and about 60 small 3D props ship with the skill; all are free to reuse with no credit (see `THIRD_PARTY.md`). The five sound effects are made by code on your computer.
 - The object library uses Lucide (ISC) and Tabler (MIT) icons, and captions use the Inter font (Open Font License); see `THIRD_PARTY.md`.
 - Reels made with AI tools may need an AI label on some platforms. Check the rules of the platform you post on.
+
+---
+
+[foreverevolvingskill.com](https://foreverevolvingskill.com) · An independent product. Not made by or affiliated with Anthropic.
