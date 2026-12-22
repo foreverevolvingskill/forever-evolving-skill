@@ -76,6 +76,7 @@ else {
   const p = db(peak), r = db(Math.sqrt(sum / Math.max(1, s.length)));
   if (p < -50) note('the sound track is silent');
   else if (p > -0.2) fix(`the sound clips (peak ${p.toFixed(1)} dB); lower the volume`);
+  else if (p < -20) note(`the sound is very quiet (peak ${p.toFixed(1)} dB); raise "sfxVolume" or the voice volume`);
   else ok(`sound present: peak ${p.toFixed(1)} dB, average ${r.toFixed(1)} dB`);
 }
 

@@ -15,7 +15,6 @@ if (!goals.length) { try { goals = JSON.parse(fs.readFileSync(path.join(here, 'p
 const tools = [
   {goal: 'basics', name: 'Node.js', why: 'runs the studio', ok: true, get: 'nodejs.org (LTS)'},
   {goal: 'basics', name: 'Remotion', why: 'the video engine, installed for you by setup', ok: fs.existsSync(path.join(here, 'node_modules', 'remotion')), get: 'say "set up the forever evolving skill"'},
-  {goal: 'basics', name: 'Earphones + mic', why: 'tell your frames as a story', ok: null, get: 'any pair works'},
   {goal: 'numbers', name: 'Instagram pro', why: 'trial reels and your view, send and watch numbers', ok: null, get: 'Instagram app > Settings > Account type'},
   {goal: 'recordings', name: 'ffmpeg', why: 'trim and convert your own recordings', ok: has('ffmpeg', ['-version']), get: 'ffmpeg.org'},
 ];

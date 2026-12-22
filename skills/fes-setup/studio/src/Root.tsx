@@ -8,10 +8,10 @@ const FreeReel: React.FC<ReelProps> = (p) => <Reel {...p} color={undefined} font
 
 const sample: ReelProps = {
   beats: [
-    {obj: 'Bounce', cap: 'Squash and stretch', sub: 'weight'},
-    {obj: 'Hammer', cap: 'Anticipation', sub: 'wind up first'},
-    {obj: 'Arc', cap: 'Arcs', sub: 'nothing moves straight'},
-    {obj: 'Timing', cap: 'Timing', sub: 'heavy vs light'},
+    {obj: 'icon:mic', cap: 'Say one idea', hi: 'one'},
+    {obj: 'icon:layout-grid', cap: 'See it as frames', hi: 'frames'},
+    {obj: 'icon:message-circle', cap: 'Tell the story', hi: 'story'},
+    {obj: 'icon:clapperboard', cap: 'Get your reel', hi: 'reel'},
   ],
 };
 

@@ -20,7 +20,9 @@ Every reply you send while this skill runs has only these parts, in this order:
 
 Nothing else. Reading is the thing that makes people give up, so leave out: explanations of what you did or will do, tables, file paths, licence notes, install or security warnings, tips, lists of what happens next, and apologies. Fix problems silently. Speak up in one short sentence only when you are truly stuck and need the user.
 
-The only allowed extras, each named where it belongs below: the post text when they ask for it, one premium line once, and the one-time sharing question, which always gets a turn of its own.
+The only allowed extras, each named where it belongs below: the post text when they ask for it and one premium line once.
+
+**Where commands run.** Every command in this skill runs inside the `fes-studio` folder. Never relay what commands print (render progress, warnings, package notices) except the lines this skill tells you to paste.
 
 **Buttons.** Use your question tool for the choices (in Claude Code that is `AskUserQuestion`: one question, labels of 1 to 5 words, the first one being what most people want). Anything they say in their own words counts as an answer; never tell them to pick a button. If your agent has no question tool, print the choices as `1` `2` `3` on separate lines and accept the number or free speech.
 
@@ -28,7 +30,7 @@ The only allowed extras, each named where it belongs below: the post text when t
 
 ## The loop
 
-Start with `node fes-studio/fes.mjs start 5 "your reel"`. The five steps and their labels are fixed: 1 `beats planned`, 2 `frames ready`, 3 `sound chosen`, 4 `rendered and checked`, 5 `reel ready` (use `fes.mjs done`). Run `node fes-studio/fes.mjs step <n> "<label>"` when each one finishes, whether or not it needed the user. The timer is real; never write a time yourself.
+Start with `node fes.mjs start 5 "your reel"`. The five steps and their labels are fixed: 1 `beats planned`, 2 `frames ready`, 3 `sound chosen`, 4 `rendered and checked`, 5 `reel ready` (use `fes.mjs done`). Run `node fes.mjs step <n> "<label>"` when each one finishes, whether or not it needed the user. Print each step's line once; when a change sends you back through a step, do not print it again. The timer is real; never write a time yourself.
 
 Before planning, run `node history.mjs last` inside `fes-studio`.
 ### Step 1: idea to beats (no question unless there is no idea)
@@ -37,7 +39,7 @@ If they gave any idea at all ("I have a barbershop"), start building at once. Do
 
 Read `recipes.md` and `retention.md` (next to this file) first. Decide in one line who a viewer would send this reel to and why; if you cannot, sharpen the idea before building. Turn the idea into 4 to 6 beats.
 
-**Pick ready objects, do not draw.** For each beat run `node objects.mjs find <word>` inside `fes-studio` (for example `find scissors`, `find shop`, `find sun`). It lists built-in animated beats and line icons from a library of over 2,000. Use an icon as `"obj": "icon:scissors"`; it draws itself on. An icon is a fixed picture, so do not caption a detail it does not show: a clock icon shows one set time (there are `clock-1` to `clock-12`), a calendar shows no date. Only write a new beat in `src/my/` when nothing fits and the beat needs real motion (something that swings, falls or hits); read `craft.md` in the `fes-principles` skill first. One beat = one object = one thing understood in about 2 seconds. Pick objects from the library (`fes-principles`) or draw new ones (see below). Captions are 1 to 3 words. Write `fes-studio/reel.json`:
+**Pick ready objects, do not draw.** For each beat run `node objects.mjs find <word>` (for example `find scissors`, `find shop`, `find sun`). It lists built-in animated beats and line icons from a library of over 2,000. Use an icon as `"obj": "icon:scissors"`; it draws itself on. If the word finds nothing, try a related one: what the thing is made of (bread → wheat), where it is found (bread → store) or a close shape (loaf → croissant). Never pick an object that does not honestly stand for the beat. An icon is a fixed picture, so do not caption a detail it does not show: a clock icon shows one set time (there are `clock-1` to `clock-12`), a calendar shows no date. Only write a new beat in `src/my/` when nothing fits and the beat needs real motion (something that swings, falls or hits); read `craft.md` in the `fes-principles` skill first. One beat = one object = one thing understood in about 2 seconds. Captions are 1 to 3 words. Write `fes-studio/reel.json`:
 
 ```json
 {"beats": [{"obj": "Bounce", "cap": "Week five", "sub": "optional small line", "frames": 66}]}
@@ -75,7 +77,7 @@ Set `"sound": true` in `reel.json` unless they asked for silence, then inside `f
 
 ### Step 5: deliver, then the last menu
 
-`node fes-studio/fes.mjs done "reel ready"`, then `node history.mjs add`. Give them the mp4 and ask:
+`node fes.mjs done "reel ready"`, then `node history.mjs add`. Give them the mp4 and ask:
 
 > **Happy with it?**
 > `Yes, write my post` · `Change something` · `Make another`
@@ -95,7 +97,7 @@ When the reel has a voice or music track, level the loudness once after renderin
 
 - Something moves in the first frame. Nothing sits still for more than about 2 seconds.
 - One object per beat, big and centred. Two things means two beats.
-- Every number or fact needs a source the user can name. No source, no claim. This is the one case where you ask them a question in words.
+- What the user tells you about their own life or business (their opening hours, their prices, their story) is theirs to state. Any other number or fact needs a source the user can name. No source, no claim. This is the one case where you ask them a question in words.
 - The last beat makes the first one land harder, so the reel loops.
 - 8 to 20 seconds.
 - Sound is their own voice or nothing. Never download or bundle music; they add it in the app they post from.

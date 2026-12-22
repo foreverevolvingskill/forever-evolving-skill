@@ -12,7 +12,7 @@ export const Sheet: React.FC<SheetProps> = ({imgs}) => {
   return (
     <AbsoluteFill style={{background: FES.ink}}>
       {imgs.slice(0, n).map((src, i) => (
-        <div key={i} style={{position: 'absolute', left: (i % 2) * 540, top: Math.floor(i / 2) * th, width: 540, height: th, overflow: 'hidden', outline: `3px solid ${FES.navy}`}}>
+        <div key={i} style={{position: 'absolute', left: n % 2 === 1 && i === n - 1 ? 270 : (i % 2) * 540, top: Math.floor(i / 2) * th, width: 540, height: th, overflow: 'hidden', outline: `3px solid ${FES.navy}`}}>
           <Img src={src} style={{position: 'absolute', left: 0, top: rows === 3 ? -105 : -15, width: 540, height: 960}} />
           <div style={{position: 'absolute', left: 18, top: 18, width: 64, height: 64, borderRadius: 32, background: FES.gold, color: FES.ink,
             fontFamily: '"Helvetica Neue", Arial, sans-serif', fontWeight: 800, fontSize: 40, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>{i + 1}</div>

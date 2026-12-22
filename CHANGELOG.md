@@ -2,6 +2,9 @@
 
 Newest first. `/update-skill` shows you the top entry after it updates.
 
+## 1.2.1 (free)
+- Finding objects is smarter, the first preview shows how the skill works, sound effects are louder.
+
 ## 1.2.0 (free)
 - Every reel is checked automatically before you see it.
 - Fixed: blank frames at every change of scene.

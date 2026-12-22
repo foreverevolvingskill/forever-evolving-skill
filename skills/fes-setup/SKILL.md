@@ -19,17 +19,19 @@ If `fes-studio/node_modules` already exists, setup is done: say so in one line a
 
 Check Node first with `node -v`; version 18 or newer is needed. If it is missing, tell the user to install the LTS version from nodejs.org and come back. That is the only thing they must do themselves.
 
-Copy the `studio/` folder next to this file to `./fes-studio`, then run `node fes-studio/fes.mjs start 5 "setting up"`. After each step run `node fes-studio/fes.mjs step <n> "<label>"` with the label given below and paste the line. The timer in it is real; never write a time yourself.
+Copy the `studio/` folder next to this file to `./fes-studio`. **Every command from here on runs inside `fes-studio`.** Start with `node fes.mjs start 5 "setting up"`. After each step run `node fes.mjs step <n> "<label>"` with the label given below and paste the line. The timer in it is real; never write a time yourself.
 
-| Step | Do (inside `fes-studio`) | Label | Say or show |
+| Step | Do | Label | Say or show |
 |---|---|---|---|
 | 1 | `npm install`. Before starting, say once: "This first install takes a few minutes." | `installed` | the progress line |
 | 2 | `node sound.mjs`, then `npx tsc --noEmit`, then `node check.mjs` | `checked` | the progress line and the checklist output, as printed |
 | 3 | The two questions below | `about you` | the questions |
 | 4 | `node frames.mjs` (the first run downloads a small browser, about a minute; say "One more minute." before it) | `first preview` | the progress line and `out/frames/sheet.png` |
-| 5 | `node fes-studio/fes.mjs done "studio ready"` | (done) | the finished line and the last menu |
+| 5 | `node fes.mjs done "studio ready"` | (done) | the finished line and the last menu |
 
-The preview is rendered once, in step 4, after the questions, so it is already in their look.
+Never relay what commands print (install notices, render progress, warnings) except the lines named above.
+
+The preview is rendered once, in step 4. It is a four-frame picture of how the skill works (say one idea, see it as frames, tell the story, get your reel).
 
 ## Step 3: two questions
 

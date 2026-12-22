@@ -23,19 +23,19 @@ const serveUrl = await bundle({entryPoint: path.join(here, 'src/index.ts'), publ
 const chromiumOptions = {gl: process.env.REMOTION_GL || 'angle'};
 const browser = await openBrowser('chrome', {chromiumOptions});
 const list = [...new Set(picks)];
-const reel = await selectComposition({serveUrl, id: 'Reel', inputProps, puppeteerInstance: browser});
+const reel = await selectComposition({serveUrl, id: 'Reel', inputProps, puppeteerInstance: browser, logLevel: 'error', onBrowserLog: () => undefined});
 const imgs = [];
 for (const i of list) {
   const frame = starts[i] + Math.round((beats[i].frames ?? 66) * 0.55);
   const tmp = path.join(outDir, `_f${i}.png`);
-  await renderStill({serveUrl, composition: reel, frame, output: tmp, inputProps, scale: 0.5, puppeteerInstance: browser, chromiumOptions});
+  await renderStill({serveUrl, composition: reel, frame, output: tmp, inputProps, scale: 0.5, puppeteerInstance: browser, chromiumOptions, logLevel: 'error', onBrowserLog: () => undefined});
   imgs.push('data:image/png;base64,' + fs.readFileSync(tmp).toString('base64'));
   fs.rmSync(tmp);
 }
 const sheetProps = {imgs};
-const sheet = await selectComposition({serveUrl, id: 'Sheet', inputProps: sheetProps, puppeteerInstance: browser});
+const sheet = await selectComposition({serveUrl, id: 'Sheet', inputProps: sheetProps, puppeteerInstance: browser, logLevel: 'error', onBrowserLog: () => undefined});
 const output = path.join(outDir, 'sheet.png');
-await renderStill({serveUrl, composition: sheet, frame: 0, output, inputProps: sheetProps, scale: parseFloat(scaleArg), puppeteerInstance: browser, chromiumOptions});
+await renderStill({serveUrl, composition: sheet, frame: 0, output, inputProps: sheetProps, scale: parseFloat(scaleArg), puppeteerInstance: browser, chromiumOptions, logLevel: 'error', onBrowserLog: () => undefined});
 console.log(output);
 list.forEach((i) => console.log(`  ${i + 1}: ${beats[i].cap}`));
 await browser.close({silent: true});

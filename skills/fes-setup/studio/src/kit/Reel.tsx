@@ -20,7 +20,7 @@ export const DEFAULT_BEAT = 66;
 export const reelFrames = (p: ReelProps) =>
   p.beats.reduce((n, b) => n + (b.frames ?? DEFAULT_BEAT), 0) + (p.endCard ? END_CARD_FRAMES : 0);
 
-export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCard = false, color, look = '3d', font, style = 'wire', sound = false, sfxVolume = 0.5}) => {
+export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCard = false, color, look = '3d', font, style = 'wire', sound = false, sfxVolume = 0.85}) => {
   const f = useCurrentFrame();
   const ff = fontFamily(font);
   const solid = style === 'solid';
@@ -35,7 +35,7 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   let at = 0;
   const cues: {from: number; name: string; vol: number}[] = [];
   beats.forEach((bt, i) => {
-    if (sound && i > 0) cues.push({from: Math.max(0, at - 6), name: 'whoosh', vol: sfxVolume * 0.6});
+    if (sound && i > 0) cues.push({from: Math.max(0, at - 6), name: 'whoosh', vol: sfxVolume * 0.55});
     if (bt.sfx) cues.push({from: at + (bt.sfxAt ?? 0), name: bt.sfx, vol: sfxVolume});
     at += bt.frames ?? DEFAULT_BEAT;
   });

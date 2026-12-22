@@ -14,9 +14,19 @@ const BUILT_IN = {Bounce: 'ball bounce weight impact pressure', Hammer: 'hammer 
 const [cmd, ...words] = process.argv.slice(2);
 if (cmd === 'count') { console.log(`${Object.keys(tags).length} icons + ${Object.keys(BUILT_IN).length} built-in beats`); process.exit(0); }
 if (cmd !== 'find' || !words.length) { console.error('usage: node objects.mjs find <word> [word...] | count'); process.exit(2); }
-const q = words.map((w) => w.toLowerCase());
-const score = (name, list) => q.reduce((s, w) => s + (name === w ? 5 : name.split('-').includes(w) ? 3 : name.includes(w) ? 2 : list.some((t) => t === w) ? 2 : list.some((t) => t.includes(w)) ? 1 : 0), 0);
-const hits = Object.entries(tags).map(([name, list]) => [name, score(name, list)]).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length).slice(0, 16);
+let q = words.map((w) => w.toLowerCase());
+// whole words only: "bread" must not match "breadth". A plural or a longer form (shop / shopping) counts for less.
+const ENDINGS = ['s', 'es', 'ing', 'ed', 'er', 'ers', 'y'];
+// everyday words the icon set does not use, pointed at the nearest honest objects
+const RELATED = {bread: ['croissant', 'wheat', 'sandwich'], bakery: ['croissant', 'wheat', 'cake'], loaf: ['croissant', 'wheat'], oven: ['flame', 'microwave', 'cooking'], barber: ['scissors', 'armchair'], barbershop: ['scissors', 'armchair', 'store'], haircut: ['scissors'], gym: ['dumbbell'], workout: ['dumbbell', 'activity'], restaurant: ['utensils', 'chef'], cafe: ['coffee', 'cup'], money: ['coins', 'wallet', 'banknote'], price: ['tag', 'coins'], customer: ['user', 'users'], people: ['users'], person: ['user'], idea: ['lightbulb'], time: ['clock', 'hourglass'], morning: ['sunrise'], night: ['moon'], fast: ['zap', 'rocket'], grow: ['sprout', 'trending'], growth: ['sprout', 'trending'], house: ['house'], home: ['house'], car: ['car'], phone: ['smartphone'], doctor: ['stethoscope'], teeth: ['smile'], dog: ['dog'], pizza: ['pizza'], beer: ['beer'], wine: ['wine'], flower: ['flower'], plumber: ['wrench', 'droplet'], electrician: ['zap', 'plug'], lawyer: ['scale', 'gavel'], photo: ['camera'], music: ['music'], book: ['book'], school: ['school', 'graduation']};
+const wordsOf = (name, list) => [...name.split('-'), ...list.flatMap((t) => t.toLowerCase().split(/[^a-z0-9]+/))].filter(Boolean);
+const score = (name, list) => {
+  const ws = wordsOf(name, list), parts = name.split('-');
+  return q.reduce((s, w) => s + (name === w ? 6 : parts.includes(w) ? 4 : ws.includes(w) ? 2 : ws.some((x) => ENDINGS.some((e) => x === w + e)) ? 1 : 0), 0);
+};
+const rank = () => Object.entries(tags).map(([name, list]) => [name, score(name, list)]).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length).slice(0, 12);
+let hits = rank();
+if (!hits.length) { const more = q.flatMap((w) => RELATED[w] ?? []); if (more.length) { console.log(`Nothing is called "${q.join(' ')}". Nearest:`); q.splice(0, q.length, ...more); hits = rank(); } }
 for (const [name, words2] of Object.entries(BUILT_IN)) if (q.some((w) => words2.includes(w) || name.toLowerCase() === w)) console.log(`${name}  (built-in animated beat)`);
 for (const [name] of hits) console.log(`icon:${name}  (${(tags[name] || []).slice(0, 4).join(', ')})`);
-if (!hits.length) console.log('No ready object matches. Try a simpler word, or draw a new beat in src/my/.');
+if (!hits.length) console.log('No ready object for that word. Try a related one: what it is made of (bread -> wheat), where it is found (bread -> store), or its shape (loaf -> croissant, cake). If nothing honest fits, draw a simple one in src/my/.');
