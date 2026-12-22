@@ -12,7 +12,7 @@ It runs inside Claude Code, and it is written as plain skill folders so other AI
 2. Open Claude Code in a new empty folder.
 3. Say: `set up the forever evolving skill`
 
-On GitHub it is one line instead: `/plugin install OWNER/forever-evolving-skill`.
+On GitHub it is one line instead: `/plugin install foreverevolvingskill/forever-evolving-skill`.
 
 You need a paid Claude plan and Node.js 18 or newer (nodejs.org). On Windows, Git for Windows (git-scm.com) is recommended. Setup tells you if anything is missing. Most of the time is one download that happens only once.
 

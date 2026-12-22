@@ -9,7 +9,7 @@
 
 ## The one-line way (Claude Code)
 
-If this skill is on GitHub: `/plugin install OWNER/forever-evolving-skill`, then say **set up the forever evolving skill**.
+If this skill is on GitHub: `/plugin install foreverevolvingskill/forever-evolving-skill`, then say **set up the forever evolving skill**.
 
 ## What you need
 
