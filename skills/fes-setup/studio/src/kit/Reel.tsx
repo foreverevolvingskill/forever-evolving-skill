@@ -7,20 +7,21 @@ import {MY_BEATS} from '../my';
 import {END_CARD_FRAMES, EndCard} from './Brand';
 import {fontFamily} from './Fonts';
 import {IconObj, hasIcon} from './Icons';
+import {ModelObj, hasModel} from './Models';
 
 /** hi: one word of the caption to show in the accent colour */
 export type Sfx = 'whoosh' | 'impact' | 'riser' | 'pop' | 'tap';
 /** sfx: one of the five kit sounds, played at frame sfxAt of the beat (default 0). Run `node sound.mjs` once to create them. */
 export type ReelBeat = {obj: string; cap: string; sub?: string; hi?: string; frames?: number; yaw?: number; sfx?: Sfx; sfxAt?: number};
 /** color: any CSS colour for the glowing lines (default ice white). look: '3d' (camera above, depth) or '2d' (flat, straight-on). */
-export type ReelProps = {beats: ReelBeat[]; audio?: string; audioVolume?: number; endCard?: boolean; color?: string; look?: '3d' | '2d'; font?: string; style?: 'wire' | 'solid'; sound?: boolean; sfxVolume?: number};
+export type ReelProps = {beats: ReelBeat[]; audio?: string; audioVolume?: number; endCard?: boolean; color?: string; look?: '3d' | '2d'; font?: string; style?: 'wire' | 'solid'; sound?: boolean; sfxVolume?: number; music?: 'calm' | 'bright' | 'playful' | 'tender'; musicVolume?: number};
 export const DEFAULT_BEAT = 66;
 // endCard is off by default: reels carry no watermark. The first beat starts in place so frame 0 is never black.
 
 export const reelFrames = (p: ReelProps) =>
   p.beats.reduce((n, b) => n + (b.frames ?? DEFAULT_BEAT), 0) + (p.endCard ? END_CARD_FRAMES : 0);
 
-export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCard = false, color, look = '3d', font, style = 'wire', sound = false, sfxVolume = 0.85}) => {
+export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCard = false, color, look = '3d', font, style = 'wire', sound = false, sfxVolume = 0.85, music, musicVolume}) => {
   const f = useCurrentFrame();
   const ff = fontFamily(font);
   const solid = style === 'solid';
@@ -32,6 +33,8 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
     start += n;
   }
   // sound = true adds a soft whoosh on every change of beat; a beat's own sfx plays at its sfxAt frame. Effects stay under the voice.
+  const total = reelFrames({beats, endCard});
+  // the piano bed sits under the voice (quieter when there is one) and fades out over the last 24 frames
   let at = 0;
   const cues: {from: number; name: string; vol: number}[] = [];
   beats.forEach((bt, i) => {
@@ -42,6 +45,7 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   const sound_ = (
     <>
       {audio ? <Audio src={staticFile(audio)} volume={audioVolume} /> : null}
+      {music ? <Audio src={staticFile(`music/${music}.mp3`)} loop volume={(fr) => (musicVolume ?? (audio ? 0.16 : 0.32)) * Math.min(1, Math.max(0, (total - fr) / 24))} /> : null}
       {cues.map((c, i) => <Sequence key={i} from={c.from} layout="none"><Audio src={staticFile(`sfx/${c.name}.wav`)} volume={c.vol} /></Sequence>)}
     </>
   );
@@ -53,6 +57,9 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   const resolve = (bt: ReelBeat, first = false) => {
     const icon = bt.obj.startsWith('icon:') ? bt.obj.slice(5) : null;
     if (icon && !hasIcon(icon)) throw new Error(`No icon called "${icon}". Find one with: node objects.mjs find <word>`);
+    const model = bt.obj.startsWith('model:') ? bt.obj.slice(6) : null;
+    if (model && !hasModel(model)) throw new Error(`No 3D prop called "${model}". Find one with: node objects.mjs find <word>`);
+    if (model) return {Obj: ((p: {f: number}) => <ModelObj name={model} f={p.f} first={first} />) as React.FC<{f: number}>, principle: 'Solid drawing', yaw: -0.3};
     const e = icon ? {Obj: ((p: {f: number}) => <IconObj name={icon} f={p.f} first={first} />) as React.FC<{f: number}>, principle: 'Staging', yaw: -0.22} : all[bt.obj];
     if (!e) throw new Error(`Unknown beat "${bt.obj}". Known beats: ${Object.keys(all).join(', ')}. Or use an icon: node objects.mjs find <word>`);
     return e;

@@ -3,8 +3,8 @@ import {Composition} from 'remotion';
 import {Reel, reelFrames, type ReelProps} from './kit/Reel';
 import {Sheet} from './kit/Sheet';
 
-// Free edition: always the black and white glowing-line look.
-const FreeReel: React.FC<ReelProps> = (p) => <Reel {...p} color={undefined} font={undefined} style="wire" look="3d" />;
+// Free edition: the glowing-line look, in white or one colour the user picks.
+const FreeReel: React.FC<ReelProps> = (p) => <Reel {...p} font={undefined} style="wire" look="3d" />;
 
 const sample: ReelProps = {
   beats: [

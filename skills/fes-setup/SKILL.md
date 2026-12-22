@@ -49,8 +49,9 @@ The preview is rendered once, in step 4. It is a four-frame picture of how the s
 |---|---|---|
 | Level | How new are you to this? | `Brand new` · `I make videos already` · `I'm a developer` |
 | Topics | What will you make videos about? (several allowed) | `My business` · `Stories from my life` · `Facts and how things work` · `Something else` |
+| Colour | Pick your colour | `White` · `Gold` · `Neon blue` · `Hot pink` (or any colour they name) |
 
-Save to `fes-studio/profile.json`: `{"level": "beginner", "topics": ["my business"]}`. `level` is `beginner`, `creator` or `developer`.
+Save to `fes-studio/profile.json`: `{"level": "beginner", "topics": ["my business"], "color": "#F4F7FF"}`. `level` is `beginner`, `creator` or `developer`. `color` is white `#F4F7FF`, gold `#F0B93A`, neon blue `#39A0FF`, hot pink `#FF4FA3`, or what they named. Before step 4, copy `color` into `fes-studio/reel.json`.
 
 Copy the matching handbook from the `fes-reel` skill's `handbooks/` folder (`beginner.md`, `creator.md` or `developer.md`) to `fes-studio/HANDBOOK.md`.
 

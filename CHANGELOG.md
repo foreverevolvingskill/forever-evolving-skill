@@ -2,6 +2,10 @@
 
 Newest first. `/update-skill` shows you the top entry after it updates.
 
+## 1.4.0 (free)
+- Pick a colour for your glowing lines.
+- Ready 3D props and four piano tracks.
+
 ## 1.3.0 (free)
 - Over 7,000 ready objects.
 - Captions in Greek, Russian and other languages use a clean bundled font.

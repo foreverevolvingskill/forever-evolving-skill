@@ -39,7 +39,7 @@ If they gave any idea at all ("I have a barbershop"), start building at once. Do
 
 Read `recipes.md` and `retention.md` (next to this file) first. Decide in one line who a viewer would send this reel to and why; if you cannot, sharpen the idea before building. Turn the idea into 4 to 6 beats.
 
-**Pick ready objects, do not draw.** For each beat run `node objects.mjs find <word>` (for example `find scissors`, `find shop`, `find sun`). It lists built-in animated beats and line icons from a library of over 7,000. Copy the name exactly as listed, for example `"obj": "icon:scissors"` or `"obj": "icon:tabler/razor"`; the icon draws itself on. If the word finds nothing, try a related one: what the thing is made of (bread → wheat), where it is found (bread → store) or a close shape (loaf → croissant). Never pick an object that does not honestly stand for the beat. An icon is a fixed picture, so do not caption a detail it does not show: a clock icon shows one set time (there are `clock-1` to `clock-12`), a calendar shows no date. Only write a new beat in `src/my/` when nothing fits and the beat needs real motion (something that swings, falls or hits); read `craft.md` in the `fes-principles` skill first. One beat = one object = one thing understood in about 2 seconds. Captions are 1 to 3 words. Write `fes-studio/reel.json`:
+**Pick ready objects, do not draw.** For each beat run `node objects.mjs find <word>` (for example `find scissors`, `find shop`, `find sun`). It lists built-in animated beats, ready 3D props (for example `"obj": "model:burger"`, a real little model that turns slowly) and line icons from a library of over 7,000. Prefer a 3D prop when one fits: it has depth. Use an icon when the idea is a symbol. Copy the name exactly as listed, for example `"obj": "icon:scissors"` or `"obj": "icon:tabler/razor"`; the icon draws itself on. If the word finds nothing, try a related one: what the thing is made of (bread → wheat), where it is found (bread → store) or a close shape (loaf → croissant). Never pick an object that does not honestly stand for the beat. An icon is a fixed picture, so do not caption a detail it does not show: a clock icon shows one set time (there are `clock-1` to `clock-12`), a calendar shows no date. Only write a new beat in `src/my/` when nothing fits and the beat needs real motion (something that swings, falls or hits); read `craft.md` in the `fes-principles` skill first. One beat = one object = one thing understood in about 2 seconds. Captions are 1 to 3 words. Write `fes-studio/reel.json`:
 
 ```json
 {"beats": [{"obj": "Bounce", "cap": "Week five", "sub": "optional small line", "frames": 66}]}
@@ -89,6 +89,8 @@ Set `"sound": true` in `reel.json` unless they asked for silence, then inside `f
 
 ## Sound
 
+**Music.** Four piano beds ship with the skill: `"music": "calm"`, `"bright"`, `"playful"` or `"tender"` in `reel.json`. Pick the one that fits the idea and set it by default (the music sits quietly under a voice and fades out at the end); leave it out only if they ask for no music. If they give you their own track, use it as `"audio"` instead.
+
 The kit has five sounds made by code on this computer: `whoosh`, `impact`, `riser`, `pop`, `tap`. If `fes-studio/public/sfx/` is missing, run `node sound.mjs` once. In `reel.json`, `"sound": true` adds a soft whoosh on every change of beat, and a beat can carry one sound at a frame: `{"sfx": "impact", "sfxAt": 36}`. Match a sound to a visible motion (a hit gets `impact` on the contact frame, a caption word gets `tap`), never repeat the same sound on every beat, and keep effects under the voice. No chimes, dings or beeps, ever.
 
 When the reel has a voice or music track, level the loudness once after rendering: `npx remotion ffmpeg -y -i out/reel.mp4 -af loudnorm=I=-14:TP=-1:LRA=11 -c:v copy -c:a aac -b:a 192k out/reel_final.mp4`, and deliver `reel_final.mp4`. Skip this step when the only sound is effects.
@@ -113,8 +115,8 @@ Offer `Show me how` and show `fes-studio/HANDBOOK.md` (one page: what a good pro
 
 ## The look
 
-White glowing lines on black, one object per beat. That is the whole look of this edition; do not offer colours, fonts or other styles.
+Glowing lines on black, one object per beat, in white or in ONE colour they choose (`"color": "#39A0FF"` in `reel.json`, saved as `color` in `profile.json`). If they name a colour at any time, use it from then on. Fonts, tone, their full brand and the other looks belong to premium; do not offer them.
 
 ## The premium line (once, ever)
 
-With the post text of their first finished reel, and only if `fes-studio/profile.json` has no `"premium_line_shown": true`, add one line: "Premium is this skill tailored to you: your colours, more looks, and updates from real results." Then set `premium_line_shown` to true. Never show it again and never bring premium up yourself. If they ask what premium is, one sentence: the free skill is complete at its version; premium is the same skill tailored and kept up to date from real results. Then go back to the menu.
+With the post text of their first finished reel, and only if `fes-studio/profile.json` has no `"premium_line_shown": true`, add one line: "Premium makes every reel in your brand: your fonts, your tone, more looks, and updates from real results." Then set `premium_line_shown` to true. Never show it again and never bring premium up yourself. If they ask what premium is, one sentence: the free skill is complete at its version; premium is the same skill tailored and kept up to date from real results. Then go back to the menu.

@@ -1,0 +1,864 @@
+[
+ {
+  "name": "burger",
+  "file": "models/restaurant/food_burger.gltf",
+  "tags": [
+   "burger",
+   "food",
+   "fast",
+   "lunch",
+   "restaurant"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "dinner-plate",
+  "file": "models/restaurant/food_dinner.gltf",
+  "tags": [
+   "dinner",
+   "meal",
+   "plate",
+   "food",
+   "restaurant"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "stew",
+  "file": "models/restaurant/food_stew.gltf",
+  "tags": [
+   "stew",
+   "soup",
+   "bowl",
+   "food"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "bread-bun",
+  "file": "models/restaurant/food_ingredient_bun.gltf",
+  "tags": [
+   "bread",
+   "bun",
+   "bakery",
+   "loaf"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "tomato",
+  "file": "models/restaurant/food_ingredient_tomato.gltf",
+  "tags": [
+   "tomato",
+   "vegetable",
+   "fresh"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "carrot",
+  "file": "models/restaurant/food_ingredient_carrot.gltf",
+  "tags": [
+   "carrot",
+   "vegetable"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "cheese",
+  "file": "models/restaurant/food_ingredient_cheese.gltf",
+  "tags": [
+   "cheese",
+   "dairy"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "steak",
+  "file": "models/restaurant/food_ingredient_steak.gltf",
+  "tags": [
+   "steak",
+   "meat",
+   "butcher"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "lettuce",
+  "file": "models/restaurant/food_ingredient_lettuce.gltf",
+  "tags": [
+   "lettuce",
+   "salad",
+   "green",
+   "vegetable"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "onion",
+  "file": "models/restaurant/food_ingredient_onion.gltf",
+  "tags": [
+   "onion",
+   "vegetable"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "potato",
+  "file": "models/restaurant/food_ingredient_potato.gltf",
+  "tags": [
+   "potato",
+   "vegetable"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "knife",
+  "file": "models/restaurant/knife.gltf",
+  "tags": [
+   "knife",
+   "cut",
+   "chef",
+   "kitchen"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "cutting-board",
+  "file": "models/restaurant/cuttingboard.gltf",
+  "tags": [
+   "cutting",
+   "board",
+   "chop",
+   "kitchen"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "plate",
+  "file": "models/restaurant/plate.gltf",
+  "tags": [
+   "plate",
+   "dish"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "pot",
+  "file": "models/restaurant/pot_A.gltf",
+  "tags": [
+   "pot",
+   "cooking",
+   "kitchen"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "pan",
+  "file": "models/restaurant/pan_A.gltf",
+  "tags": [
+   "pan",
+   "frying",
+   "cooking",
+   "kitchen"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "oven",
+  "file": "models/restaurant/oven.gltf",
+  "tags": [
+   "oven",
+   "bake",
+   "bakery",
+   "kitchen"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "fridge",
+  "file": "models/restaurant/fridge_A.gltf",
+  "tags": [
+   "fridge",
+   "refrigerator",
+   "cold",
+   "kitchen"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "stove",
+  "file": "models/restaurant/stove_single.gltf",
+  "tags": [
+   "stove",
+   "cooker",
+   "cooking",
+   "kitchen"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "ketchup",
+  "file": "models/restaurant/ketchup.gltf",
+  "tags": [
+   "ketchup",
+   "sauce",
+   "bottle"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "mustard",
+  "file": "models/restaurant/mustard.gltf",
+  "tags": [
+   "mustard",
+   "sauce",
+   "bottle"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "menu",
+  "file": "models/restaurant/menu.gltf",
+  "tags": [
+   "menu",
+   "restaurant",
+   "cafe",
+   "prices"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "crate-tomatoes",
+  "file": "models/restaurant/crate_tomatoes.gltf",
+  "tags": [
+   "crate",
+   "box",
+   "delivery",
+   "market",
+   "grocery",
+   "tomatoes"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "jar",
+  "file": "models/restaurant/jar_A_medium.gltf",
+  "tags": [
+   "jar",
+   "storage",
+   "pantry"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "round-table",
+  "file": "models/restaurant/table_round_A.gltf",
+  "tags": [
+   "table",
+   "restaurant",
+   "cafe"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "chair",
+  "file": "models/restaurant/chair_A.gltf",
+  "tags": [
+   "chair",
+   "seat",
+   "sit"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "door",
+  "file": "models/restaurant/door_A.gltf",
+  "tags": [
+   "door",
+   "entrance",
+   "open",
+   "shop"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "sink",
+  "file": "models/restaurant/kitchentable_sink.gltf",
+  "tags": [
+   "sink",
+   "wash",
+   "water",
+   "plumber",
+   "kitchen"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "paper-towel",
+  "file": "models/restaurant/papertowel.gltf",
+  "tags": [
+   "paper",
+   "towel",
+   "clean"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "dish-rack",
+  "file": "models/restaurant/dishrack_plates.gltf",
+  "tags": [
+   "dishes",
+   "rack",
+   "clean",
+   "wash"
+  ],
+  "title": "KayKit: Restaurant Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "armchair",
+  "file": "models/furniture/armchair.gltf",
+  "tags": [
+   "armchair",
+   "chair",
+   "seat",
+   "barber",
+   "lounge"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "couch",
+  "file": "models/furniture/couch.gltf",
+  "tags": [
+   "couch",
+   "sofa",
+   "living",
+   "room",
+   "home"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "bed",
+  "file": "models/furniture/bed_single_A.gltf",
+  "tags": [
+   "bed",
+   "sleep",
+   "hotel",
+   "bedroom"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "floor-lamp",
+  "file": "models/furniture/lamp_standing.gltf",
+  "tags": [
+   "lamp",
+   "light",
+   "idea"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "table-lamp",
+  "file": "models/furniture/lamp_table.gltf",
+  "tags": [
+   "lamp",
+   "light",
+   "desk"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "books",
+  "file": "models/furniture/book_set.gltf",
+  "tags": [
+   "books",
+   "study",
+   "school",
+   "read",
+   "lawyer"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "cactus",
+  "file": "models/furniture/cactus_medium_A.gltf",
+  "tags": [
+   "cactus",
+   "plant"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "picture-frame",
+  "file": "models/furniture/pictureframe_medium.gltf",
+  "tags": [
+   "picture",
+   "frame",
+   "photo",
+   "art"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "shelf",
+  "file": "models/furniture/shelf_B_large_decorated.gltf",
+  "tags": [
+   "shelf",
+   "shop",
+   "store",
+   "display"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "table",
+  "file": "models/furniture/table_medium.gltf",
+  "tags": [
+   "table",
+   "desk",
+   "office"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "rug",
+  "file": "models/furniture/rug_oval_A.gltf",
+  "tags": [
+   "rug",
+   "carpet",
+   "home"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "cabinet",
+  "file": "models/furniture/cabinet_medium.gltf",
+  "tags": [
+   "cabinet",
+   "storage",
+   "office"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "stool",
+  "file": "models/furniture/chair_stool.gltf",
+  "tags": [
+   "stool",
+   "bar",
+   "seat"
+  ],
+  "title": "KayKit: Furniture Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "building",
+  "file": "models/city/building_A.gltf",
+  "tags": [
+   "building",
+   "office",
+   "city",
+   "company"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "shop-building",
+  "file": "models/city/building_C.gltf",
+  "tags": [
+   "building",
+   "shop",
+   "store",
+   "city"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "tall-building",
+  "file": "models/city/building_E.gltf",
+  "tags": [
+   "building",
+   "tower",
+   "city",
+   "real",
+   "estate"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "house-building",
+  "file": "models/city/building_G.gltf",
+  "tags": [
+   "building",
+   "house",
+   "home",
+   "real",
+   "estate"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "car",
+  "file": "models/city/car_sedan.gltf",
+  "tags": [
+   "car",
+   "drive",
+   "vehicle"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "taxi",
+  "file": "models/city/car_taxi.gltf",
+  "tags": [
+   "taxi",
+   "cab",
+   "ride",
+   "car"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "hatchback",
+  "file": "models/city/car_hatchback.gltf",
+  "tags": [
+   "car",
+   "small",
+   "delivery",
+   "vehicle"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "police-car",
+  "file": "models/city/car_police.gltf",
+  "tags": [
+   "police",
+   "car"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "bench",
+  "file": "models/city/bench.gltf",
+  "tags": [
+   "bench",
+   "park",
+   "wait"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "street-light",
+  "file": "models/city/streetlight.gltf",
+  "tags": [
+   "street",
+   "light",
+   "night",
+   "city"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "traffic-light",
+  "file": "models/city/trafficlight_A.gltf",
+  "tags": [
+   "traffic",
+   "light",
+   "stop",
+   "go"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "fire-hydrant",
+  "file": "models/city/firehydrant.gltf",
+  "tags": [
+   "hydrant",
+   "water",
+   "fire",
+   "plumber"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "box",
+  "file": "models/city/box_A.gltf",
+  "tags": [
+   "box",
+   "package",
+   "delivery",
+   "parcel"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "bush",
+  "file": "models/city/bush.gltf",
+  "tags": [
+   "bush",
+   "plant",
+   "garden",
+   "nature"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "water-tower",
+  "file": "models/city/watertower.gltf",
+  "tags": [
+   "water",
+   "tower"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ },
+ {
+  "name": "bin",
+  "file": "models/city/trash_A.gltf",
+  "tags": [
+   "trash",
+   "bin",
+   "waste",
+   "clean"
+  ],
+  "title": "KayKit: City Builder Bits 1.0",
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+  "licence": "CC0-1.0",
+  "credit": "none required"
+ }
+]

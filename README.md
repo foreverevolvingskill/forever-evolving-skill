@@ -43,9 +43,9 @@ Type `/update-skill`. It pulls the newest version and refreshes the kit. Your ow
 
 ## Free and premium
 
-**Free** is this: black and white reels in the glowing line look, over 7,000 ready objects, built-in sound effects, the four-frame sketchboard, your own voice or captions. It works fully and it is yours to keep.
+**Free** is this: glowing-line reels in white or a colour you pick, over 7,000 ready objects and 3D props, piano music and sound effects, the sketchboard, your own voice or captions. It works fully and it is yours to keep.
 
-**Premium** is the same skill tailored to you: your colours, fonts and tone, more looks, and updates that come from real results.
+**Premium** makes every reel in your brand: your fonts and tone, the solid 3D and flat 2D looks, and updates that come from real results.
 
 No watermark. Tag **@foreverevolvingskill** on Instagram and your reel can be reposted on the showcase.
 
@@ -60,6 +60,6 @@ Free to use, including for your business. You may not sell or repackage the skil
 ## Other licences you should know about
 
 - Remotion, the video engine, is free for individuals and for companies of up to three people. Larger companies need their own licence: remotion.dev/license
-- No music is included. Add music in the app you post from. The five sound effects are made by code on your computer.
+- Four piano tracks and about 60 small 3D props ship with the skill; all are free to reuse with no credit (see `THIRD_PARTY.md`). The five sound effects are made by code on your computer.
 - The object library uses Lucide (ISC) and Tabler (MIT) icons, and captions use the Inter font (Open Font License); see `THIRD_PARTY.md`.
 - Reels made with AI tools may need an AI label on some platforms. Check the rules of the platform you post on.

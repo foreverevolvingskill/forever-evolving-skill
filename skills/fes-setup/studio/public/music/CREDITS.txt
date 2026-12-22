@@ -1,0 +1,10 @@
+Music in this folder: excerpts (first 34 seconds, with fades) from
+"The Open Goldberg Variations" (J.S. Bach, BWV 988), performed by Kimiko Ishizaka.
+Released into the public domain under Creative Commons Zero (CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://archive.org/details/OpenGoldbergVariations (licence as shown there on 22 Dec 2026)
+No credit is required.
+
+calm.mp3     Aria
+bright.mp3   Variatio 1
+playful.mp3  Variatio 4
+tender.mp3   Variatio 13
