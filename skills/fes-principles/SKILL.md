@@ -7,6 +7,8 @@ description: The 12 classic animation principles as glowing wireframe beats, wit
 
 Motion is what makes a reel feel expensive. These twelve principles come from the classic hand-drawn animation tradition and are common knowledge among animators. Each beat in a reel should prove one of them, and you should be able to name which.
 
+Before writing or changing any motion, read `craft.md` (next to this file): the twelve principles as frame-by-frame recipes, bounce and easing, walks and runs, depth, and the checklist.
+
 ## Built-in beats (use the name in `reel.json` as `obj`)
 
 | `obj` | Principle | What you see |
@@ -17,6 +19,10 @@ Motion is what makes a reel feel expensive. These twelve principles come from th
 | `Pole` | Follow-through | a jointed pole where each joint lags and rings after the stop |
 | `Arc` | Arcs | a thrown ball leaving fading dots along a curve |
 | `Timing` | Timing | a heavy box drops fast, a light balloon floats and sways |
+
+## The object library
+
+Over 2,000 line icons are ready as objects: `node objects.mjs find <word>` inside `fes-studio`, then `"obj": "icon:<name>"`. An icon draws itself on, arrives with a small overshoot and breathes during the hold. Use icons for things and the animated beats above for actions.
 
 ## Not built yet (write them in `src/my/` when a reel needs one)
 

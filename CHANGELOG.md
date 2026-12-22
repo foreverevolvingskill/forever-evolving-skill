@@ -2,6 +2,12 @@
 
 Newest first. `/update-skill` shows you the top entry after it updates.
 
+## 1.1.0 (free)
+- Ready objects: over 2,000 line icons that draw themselves on.
+- Built-in sound: five effects made by code on your computer.
+- Safer framing, craft rules and retention rules.
+- A click-only install: Plugins, Add, Upload plugin.
+
 ## 1.0.0 (free)
 - The simple free edition: black and white glowing-line reels, the four-frame sketchboard, buttons or talk.
 

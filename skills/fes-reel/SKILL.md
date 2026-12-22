@@ -32,7 +32,9 @@ Start with `node fes-studio/fes.mjs start 5 "your reel"`. After each step run `n
 
 If they gave any idea at all ("I have a barbershop"), start building at once. Do not ask who it is for or what to remember: the frames are the question. Only if there is no idea, ask "What is it about?" with three example buttons that fit what you know about them.
 
-Turn the idea into 4 to 6 beats. One beat = one object = one thing understood in about 2 seconds. Pick objects from the library (`fes-principles`) or draw new ones (see below). Captions are 1 to 3 words. Write `fes-studio/reel.json`:
+Read `retention.md` (next to this file) first. Decide in one line who a viewer would send this reel to and why; if you cannot, sharpen the idea before building. Turn the idea into 4 to 6 beats.
+
+**Pick ready objects, do not draw.** For each beat run `node objects.mjs find <word>` inside `fes-studio` (for example `find scissors`, `find shop`, `find sun`). It lists built-in animated beats and line icons from a library of over 2,000. Use an icon as `"obj": "icon:scissors"`; it draws itself on. Only write a new beat in `src/my/` when nothing fits and the beat needs real motion; read `craft.md` in the `fes-principles` skill first. One beat = one object = one thing understood in about 2 seconds. Pick objects from the library (`fes-principles`) or draw new ones (see below). Captions are 1 to 3 words. Write `fes-studio/reel.json`:
 
 ```json
 {"beats": [{"obj": "Bounce", "cap": "Week five", "sub": "optional small line", "frames": 66}]}
@@ -74,6 +76,12 @@ Run `node frames.mjs` inside `fes-studio`. Look at `out/frames/sheet.png` yourse
 
 - **Yes, write my post** → give a ready-to-paste post: one line with the sting, then a question people want to answer. End with exactly one extra line: "Tag @foreverevolvingskill on Instagram to get reposted on the showcase."
 - **Change something** → "Change what?" with `A frame` · `The words` · `The sound`, then loop.
+
+## Sound
+
+The kit has five sounds made by code on this computer: `whoosh`, `impact`, `riser`, `pop`, `tap`. If `fes-studio/public/sfx/` is missing, run `node sound.mjs` once. In `reel.json`, `"sound": true` adds a soft whoosh on every change of beat, and a beat can carry one sound at a frame: `{"sfx": "impact", "sfxAt": 36}`. Match a sound to a visible motion, never repeat the same sound on every beat, and keep effects under the voice. No chimes, dings or beeps, ever.
+
+When the reel has a voice or music track, level the loudness once after rendering: `npx remotion ffmpeg -y -i out/reel.mp4 -af loudnorm=I=-14:TP=-1:LRA=11 -c:v copy -c:a aac -b:a 192k out/reel_final.mp4`, and deliver `reel_final.mp4`. Skip this when the only sound is effects.
 
 ## Rules that make reels people send (apply them silently)
 

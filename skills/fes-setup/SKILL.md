@@ -18,6 +18,7 @@ A folder called `fes-studio` in the current project, copied from the `studio/` f
 3. **Start the progress bar:** `node fes-studio/fes.mjs start 4 "setting up"`. After each step below run `node fes-studio/fes.mjs step <n> "<what just finished>"` and paste the line it prints into your reply, exactly as printed. It carries the brand name, the bar and a timer measured from the real clock, so never write the time yourself.
 4. **Install:** `npm install` inside `fes-studio` (step 1 of 4). This takes a few minutes the first time; tell them that once.
 5. **Check the code:** `npx tsc --noEmit` inside `fes-studio` (step 2).
+5b. **Sounds:** `node sound.mjs` inside `fes-studio` writes the five kit sounds. No download.
 6. **First preview:** `node frames.mjs` inside `fes-studio` (step 3). It writes `out/frames/sheet.png`. Show that image to the user.
 7. **Finish:** `node fes-studio/fes.mjs done "studio ready"` (step 4) and paste the line.
 

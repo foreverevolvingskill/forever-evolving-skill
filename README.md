@@ -8,13 +8,13 @@ It runs inside Claude Code, and it is written as plain skill folders so other AI
 
 ## Install (about 5 minutes)
 
-1. Open Claude Code.
-2. Make a new empty project folder and open it.
-3. Type: `/plugin marketplace add OWNER/forever-evolving-skill`
-4. Type: `/plugin install forever-evolving-skill@forever-evolving-skill`
-5. Say: `set up the forever evolving skill`
+1. Open the Claude desktop app. Go to **Plugins**, **Add**, **Upload plugin** and choose the zip.
+2. Open Claude Code in a new empty folder.
+3. Say: `set up the forever evolving skill`
 
-You need Node.js 18 or newer (nodejs.org). The setup tells you if it is missing.
+On GitHub it is one line instead: `/plugin install OWNER/forever-evolving-skill`.
+
+You need a paid Claude plan and Node.js 18 or newer (nodejs.org). Setup tells you if anything is missing.
 
 ## Make a reel
 
@@ -43,7 +43,7 @@ Type `/update-skill`. It pulls the newest version and refreshes the kit. Your ow
 
 ## Free and premium
 
-**Free** is this: black and white reels in the glowing line look, the four-frame sketchboard, your own voice or captions. It works fully and it is yours to keep.
+**Free** is this: black and white reels in the glowing line look, over 2,000 ready objects, built-in sound effects, the four-frame sketchboard, your own voice or captions. It works fully and it is yours to keep.
 
 **Premium** is the same skill tailored to you: your colours, fonts and tone, more looks, and updates that come from real results.
 
@@ -60,5 +60,6 @@ Free to use, including for your business. You may not sell or repackage the skil
 ## Other licences you should know about
 
 - Remotion, the video engine, is free for individuals and for companies of up to three people. Larger companies need their own licence: remotion.dev/license
-- No music is included. Add music in the app you post from.
+- No music is included. Add music in the app you post from. The five sound effects are made by code on your computer.
+- The object library uses Lucide icons (ISC licence); see `THIRD_PARTY.md`.
 - Reels made with AI tools may need an AI label on some platforms. Check the rules of the platform you post on.
