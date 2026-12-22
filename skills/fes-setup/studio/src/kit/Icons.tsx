@@ -61,12 +61,14 @@ export const iconStrokes = (name: string): V3[][] => {
 const lengthOf = (pts: V3[]) => pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
 
 /** an icon as a beat: it draws itself on (staging: one stroke at a time), arrives with a small overshoot, then breathes */
-export const IconObj: React.FC<{name: string; f: number}> = ({name, f}) => {
+/** first = the opening beat of a reel: the icon is whole at frame 0 and lands with a pop, so the first frame is never empty */
+export const IconObj: React.FC<{name: string; f: number; first?: boolean}> = ({name, f, first}) => {
   const strokes = useMemo(() => iconStrokes(name), [name]);
   const lens = useMemo(() => strokes.map(lengthOf), [strokes]);
   const total = lens.reduce((a, b) => a + b, 0) || 1;
-  const drawn = tween(f, 0, 24, 0.2, 1, 'slowOut') * total; //   20% is already there at frame 0, so the first frame is never empty
-  const settle = f < 24 ? 1 : 1 + 0.06 * Math.exp(-0.28 * (f - 24)) * Math.cos(0.55 * (f - 24)); // overshoot, then settle
+  const drawn = first ? total : tween(f, 0, 24, 0.2, 1, 'slowOut') * total;
+  const t0 = first ? 0 : 24; //                                    when the landing overshoot starts
+  const settle = f < t0 ? 1 : 1 + (first ? 0.14 : 0.06) * Math.exp(-0.28 * (f - t0)) * Math.cos(0.55 * (f - t0)); // overshoot, then settle
   const breathe = 1 + 0.015 * Math.sin((f / 66) * Math.PI * 2); //  secondary action during the hold
   const sway = (3 * Math.PI) / 180 * Math.sin((f / 80) * Math.PI * 2);
   let used = 0;

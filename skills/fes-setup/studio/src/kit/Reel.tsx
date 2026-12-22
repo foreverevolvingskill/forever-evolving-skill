@@ -1,7 +1,7 @@
 // Forever Evolving Skill (free): one data-driven composition. A reel is a list of beats in reel.json; no code needed for library beats.
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {Cap, WireStage, slideY} from './WireKit';
+import {Cap, WireStage, tween} from './WireKit';
 import {BEATS} from './Beats';
 import {MY_BEATS} from '../my';
 import {END_CARD_FRAMES, EndCard} from './Brand';
@@ -47,30 +47,38 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   );
   if (idx < 0) return <>{sound_}{endCard ? <EndCard lf={f - start} /> : <AbsoluteFill style={{background: '#000'}} />}</>;
   const b = beats[idx];
-  const iconName = b.obj.startsWith('icon:') ? b.obj.slice(5) : null;
-  if (iconName && !hasIcon(iconName)) throw new Error(`No icon called "${iconName}". Find one with: node objects.mjs find <word>`);
-  const entry = iconName ? {Obj: ((p: {f: number}) => <IconObj name={iconName} f={p.f} />) as React.FC<{f: number}>, principle: 'Staging', yaw: -0.22} : all[b.obj];
-  if (!entry) throw new Error(`Unknown beat "${b.obj}". Known beats: ${Object.keys(all).join(', ')}. Or use an icon: node objects.mjs find <word>`);
   const lf = f - start;
-  const {Obj} = entry;
+  const TRANS = 12;
+  /** a beat's object, wherever it comes from: the built-in library, your own beats, or an icon */
+  const resolve = (bt: ReelBeat, first = false) => {
+    const icon = bt.obj.startsWith('icon:') ? bt.obj.slice(5) : null;
+    if (icon && !hasIcon(icon)) throw new Error(`No icon called "${icon}". Find one with: node objects.mjs find <word>`);
+    const e = icon ? {Obj: ((p: {f: number}) => <IconObj name={icon} f={p.f} first={first} />) as React.FC<{f: number}>, principle: 'Staging', yaw: -0.22} : all[bt.obj];
+    if (!e) throw new Error(`Unknown beat "${bt.obj}". Known beats: ${Object.keys(all).join(', ')}. Or use an icon: node objects.mjs find <word>`);
+    return e;
+  };
+  const entry = resolve(b, idx === 0);
+  // The change of beat overlaps: the old object leaves through the top while the new one rises from below,
+  // so no frame is ever empty and the motion carries across (a scroll, never a hard cut).
+  const layers: {key: string; Obj: React.FC<{f: number}>; y: number; local: number; yaw: number}[] = [];
+  if (idx > 0 && lf < TRANS) {
+    const pb = beats[idx - 1], pe = resolve(pb, idx - 1 === 0), plen = pb.frames ?? DEFAULT_BEAT;
+    layers.push({key: `out${idx - 1}`, Obj: pe.Obj, y: tween(lf, 0, TRANS, 0, 7, 'slowIn'), local: plen + lf, yaw: (pb.yaw ?? pe.yaw) + (plen + lf) * 0.0025});
+  }
+  layers.push({key: `in${idx}`, Obj: entry.Obj, y: idx === 0 ? 0 : tween(lf, 0, TRANS, -7, 0, 'slowOut'), local: lf, yaw: (b.yaw ?? entry.yaw) + lf * 0.0025});
+  const flat = look === '2d';
   return (
     <AbsoluteFill style={{background: '#000'}}>
       {sound_}
-      {look === '2d' ? (
-        <WireStage cam={[0, 1.7, 52]} look={[0, 1.7, 0]} fov={11} solid={solid} color={color}>
-          <group position={[0, idx === 0 && lf < len / 2 ? 0 : slideY(lf, len), 0]}>
-            <Obj f={lf} />
+      <WireStage solid={solid} color={color} {...(flat ? {cam: [0, 1.7, 52] as [number, number, number], look: [0, 1.7, 0] as [number, number, number], fov: 11} : {})}>
+        {layers.map((l) => (
+          <group key={l.key} position={[0, l.y, 0]} rotation={[0, flat ? 0 : l.yaw, 0]}>
+            <l.Obj f={l.local} />
           </group>
-        </WireStage>
-      ) : (
-        <WireStage solid={solid} color={color}>
-          <group position={[0, idx === 0 && lf < len / 2 ? 0 : slideY(lf, len), 0]} rotation={[0, (b.yaw ?? entry.yaw) + lf * 0.0025, 0]}>
-            <Obj f={lf} />
-          </group>
-        </WireStage>
-      )}
+        ))}
+      </WireStage>
       {color && !solid ? <AbsoluteFill style={{background: color, mixBlendMode: 'multiply'}} /> : null}
-      <Cap lf={lf} len={len} text={b.cap} sub={b.sub} font={ff} hi={b.hi} accent={color} />
+      <Cap lf={lf} len={len} text={b.cap} sub={b.sub} font={ff} hi={b.hi} accent={color} first={idx === 0} />
     </AbsoluteFill>
   );
 };

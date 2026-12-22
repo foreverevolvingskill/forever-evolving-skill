@@ -16,42 +16,43 @@ Every reply you send while this skill runs has only these parts, in this order:
 1. The progress line, pasted exactly as `fes.mjs` printed it.
 2. The picture or the video, when there is one.
 3. One question of 8 words or fewer.
-4. Three choices as buttons.
+4. Up to four choices as buttons (three is the norm).
 
 Nothing else. Reading is the thing that makes people give up, so leave out: explanations of what you did or will do, tables, file paths, licence notes, install or security warnings, tips, lists of what happens next, and apologies. Fix problems silently. Speak up in one short sentence only when you are truly stuck and need the user.
 
-**Buttons.** Use your question tool for the choices (in Claude Code that is `AskUserQuestion`: one question, three options, labels of 1 to 5 words, the first one being what most people want). The tool also lets them type or talk instead of clicking, so anything they say in their own words counts as an answer; never tell them to pick a button. If your agent has no question tool, print the three choices as `1` `2` `3` on separate lines and accept the number or free speech.
+The only allowed extras, each named where it belongs below: the post text when they ask for it, one premium line once, and the one-time sharing question, which always gets a turn of its own.
+
+**Buttons.** Use your question tool for the choices (in Claude Code that is `AskUserQuestion`: one question, labels of 1 to 5 words, the first one being what most people want). Anything they say in their own words counts as an answer; never tell them to pick a button. If your agent has no question tool, print the choices as `1` `2` `3` on separate lines and accept the number or free speech.
 
 **Their words win.** If they say what they want in plain speech at any point, do it and skip the menu.
 
 ## The loop
 
-Start with `node fes-studio/fes.mjs start 5 "your reel"`. After each step run `node fes-studio/fes.mjs step <n> "<2 or 3 words>"`. The timer is real; never write a time yourself.
+Start with `node fes-studio/fes.mjs start 5 "your reel"`. The five steps and their labels are fixed: 1 `beats planned`, 2 `frames ready`, 3 `sound chosen`, 4 `rendered and checked`, 5 `reel ready` (use `fes.mjs done`). Run `node fes-studio/fes.mjs step <n> "<label>"` when each one finishes, whether or not it needed the user. The timer is real; never write a time yourself.
 
+Before planning, run `node history.mjs last` inside `fes-studio`.
 ### Step 1: idea to beats (no question unless there is no idea)
 
 If they gave any idea at all ("I have a barbershop"), start building at once. Do not ask who it is for or what to remember: the frames are the question. Only if there is no idea, ask "What is it about?" with three example buttons that fit what you know about them.
 
-Read `retention.md` (next to this file) first. Decide in one line who a viewer would send this reel to and why; if you cannot, sharpen the idea before building. Turn the idea into 4 to 6 beats.
+Read `recipes.md` and `retention.md` (next to this file) first. Decide in one line who a viewer would send this reel to and why; if you cannot, sharpen the idea before building. Turn the idea into 4 to 6 beats.
 
-**Pick ready objects, do not draw.** For each beat run `node objects.mjs find <word>` inside `fes-studio` (for example `find scissors`, `find shop`, `find sun`). It lists built-in animated beats and line icons from a library of over 2,000. Use an icon as `"obj": "icon:scissors"`; it draws itself on. Only write a new beat in `src/my/` when nothing fits and the beat needs real motion; read `craft.md` in the `fes-principles` skill first. One beat = one object = one thing understood in about 2 seconds. Pick objects from the library (`fes-principles`) or draw new ones (see below). Captions are 1 to 3 words. Write `fes-studio/reel.json`:
+**Pick ready objects, do not draw.** For each beat run `node objects.mjs find <word>` inside `fes-studio` (for example `find scissors`, `find shop`, `find sun`). It lists built-in animated beats and line icons from a library of over 2,000. Use an icon as `"obj": "icon:scissors"`; it draws itself on. An icon is a fixed picture, so do not caption a detail it does not show: a clock icon shows one set time (there are `clock-1` to `clock-12`), a calendar shows no date. Only write a new beat in `src/my/` when nothing fits and the beat needs real motion (something that swings, falls or hits); read `craft.md` in the `fes-principles` skill first. One beat = one object = one thing understood in about 2 seconds. Pick objects from the library (`fes-principles`) or draw new ones (see below). Captions are 1 to 3 words. Write `fes-studio/reel.json`:
 
 ```json
 {"beats": [{"obj": "Bounce", "cap": "Week five", "sub": "optional small line", "frames": 66}]}
 ```
 
-Use their `topics` from `fes-studio/profile.json` to pick examples and their `level` to decide how much you say: a developer may get file names when they ask, a beginner never does.
-
 `frames` is optional (30 per second, default 66). Beat 1 must carry the sting: if someone saw only beat 1, would they stay?
 
-### Step 2: four frames, then the first menu
+### Step 2: the sketchboard, then the first menu
 
-Run `node frames.mjs` inside `fes-studio`. Look at `out/frames/sheet.png` yourself first and fix anything broken (object cropped, caption over the object, a blank frame, something sinking through the floor) before the user sees it. Then show the sheet and ask:
+Run `node frames.mjs` inside `fes-studio`. Look at `out/frames/sheet.png` yourself first and fix anything broken (object cropped, caption over the object, a blank frame, something sinking through the floor) before the user sees it. The sheet shows one frame of every beat (up to six), and the number on a frame is the beat's number, so "change 3" always means beat 3. Then show the sheet and ask:
 
 > **Do you like the frames?**
 > `Love it, make the video` · `Change one frame` · `New idea`
 
-- **Change one frame** → ask "Which one?" with the frame numbers as buttons, then "Change what?" with `Different object` · `Different words` · `Remove it`. Make the change, re-run the sheet, show it, ask the first menu again.
+- **Change one frame** → ask "Which one?" with the beat numbers as buttons (if there are more than four, ask them to say the number), then "Change what?" with `Different object` · `Different words` · `Remove it`. Make the change, re-run the sheet, show it, ask the first menu again.
 - **New idea** → ask "What is it about?" and go back to step 1.
 
 ### Step 3: sound menu
@@ -63,13 +64,18 @@ Run `node frames.mjs` inside `fes-studio`. Look at `out/frames/sheet.png` yourse
 - **I'll tell the story** → say only: "Put in your earphones. Tell me frames 1 to 4 as a story." Rewrite the captions from what they say, in their words (1 to 3 words each). If their story changes the order or needs a different object, change the beats, show the new sheet once, and continue.
 - **I have a recording** → ask for the file, copy it to `fes-studio/public/voice.<ext>`, add `"audio": "voice.<ext>"` to `reel.json`, read its length with `npx remotion ffprobe public/voice.<ext>` and set each beat's `frames` so the beats end when the voice ends (total = seconds x 30).
 
-### Step 4: render
+### Step 4: render and check
 
-`npx remotion render src/index.ts Reel out/reel.mp4 --props=reel.json --log=error` inside `fes-studio`. Check your own work before they see it: pull a few frames from the mp4 and look. The first frame must show the object, nothing may be blank, cropped or passing through something else. Fix and re-render without telling them.
+Set `"sound": true` in `reel.json` unless they asked for silence, then inside `fes-studio`:
+
+1. `npx remotion render src/index.ts Reel out/reel.mp4 --props=reel.json --log=error`
+2. `node qa.mjs`
+
+`qa.mjs` checks the finished video for an empty first frame, blank frames, anything frozen for two seconds, the safe box and the sound, and prints one line each. Fix every `[fix]` line and render again before they see anything; read `[note]` lines and act on the ones that matter. Do not pull frames by hand: the sheet from step 2 and this check are enough.
 
 ### Step 5: deliver, then the last menu
 
-`node fes-studio/fes.mjs done "reel ready"`. Give them the mp4 and ask:
+`node fes-studio/fes.mjs done "reel ready"`, then `node history.mjs add`. Give them the mp4 and ask:
 
 > **Happy with it?**
 > `Yes, write my post` · `Change something` · `Make another`
@@ -77,11 +83,13 @@ Run `node frames.mjs` inside `fes-studio`. Look at `out/frames/sheet.png` yourse
 - **Yes, write my post** → give a ready-to-paste post: one line with the sting, then a question people want to answer. End with exactly one extra line: "Tag @foreverevolvingskill on Instagram to get reposted on the showcase."
 - **Change something** → "Change what?" with `A frame` · `The words` · `The sound`, then loop.
 
+**After their FIRST finished reel only**, with the post text, add the premium line once (see below).
+
 ## Sound
 
-The kit has five sounds made by code on this computer: `whoosh`, `impact`, `riser`, `pop`, `tap`. If `fes-studio/public/sfx/` is missing, run `node sound.mjs` once. In `reel.json`, `"sound": true` adds a soft whoosh on every change of beat, and a beat can carry one sound at a frame: `{"sfx": "impact", "sfxAt": 36}`. Match a sound to a visible motion, never repeat the same sound on every beat, and keep effects under the voice. No chimes, dings or beeps, ever.
+The kit has five sounds made by code on this computer: `whoosh`, `impact`, `riser`, `pop`, `tap`. If `fes-studio/public/sfx/` is missing, run `node sound.mjs` once. In `reel.json`, `"sound": true` adds a soft whoosh on every change of beat, and a beat can carry one sound at a frame: `{"sfx": "impact", "sfxAt": 36}`. Match a sound to a visible motion (a hit gets `impact` on the contact frame, a caption word gets `tap`), never repeat the same sound on every beat, and keep effects under the voice. No chimes, dings or beeps, ever.
 
-When the reel has a voice or music track, level the loudness once after rendering: `npx remotion ffmpeg -y -i out/reel.mp4 -af loudnorm=I=-14:TP=-1:LRA=11 -c:v copy -c:a aac -b:a 192k out/reel_final.mp4`, and deliver `reel_final.mp4`. Skip this when the only sound is effects.
+When the reel has a voice or music track, level the loudness once after rendering: `npx remotion ffmpeg -y -i out/reel.mp4 -af loudnorm=I=-14:TP=-1:LRA=11 -c:v copy -c:a aac -b:a 192k out/reel_final.mp4`, and deliver `reel_final.mp4`. Skip this step when the only sound is effects.
 
 ## Rules that make reels people send (apply them silently)
 
@@ -103,8 +111,8 @@ Offer `Show me how` and show `fes-studio/HANDBOOK.md` (one page: what a good pro
 
 ## The look
 
-White glowing lines on black, one object per beat, each object showing one animation principle. That is the whole look of this edition; do not offer colours or other styles.
+White glowing lines on black, one object per beat. That is the whole look of this edition; do not offer colours, fonts or other styles.
 
 ## The premium line (once, ever)
 
-After their first finished reel, and only if `fes-studio/profile.json` has no `"premium_line_shown": true`, add one line under the last menu: "Premium is this skill tailored to you: your colours, more looks, and updates from real results." Then set `premium_line_shown` to true. Never show it again and never bring premium up yourself. If they ask what premium is, answer in that one sentence and go back to the menu.
+With the post text of their first finished reel, and only if `fes-studio/profile.json` has no `"premium_line_shown": true`, add one line: "Premium is this skill tailored to you: your colours, more looks, and updates from real results." Then set `premium_line_shown` to true. Never show it again and never bring premium up yourself. If they ask what premium is, one sentence: the free skill is complete at its version; premium is the same skill tailored and kept up to date from real results. Then go back to the menu.

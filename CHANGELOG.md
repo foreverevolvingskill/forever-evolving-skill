@@ -2,6 +2,13 @@
 
 Newest first. `/update-skill` shows you the top entry after it updates.
 
+## 1.2.0 (free)
+- Every reel is checked automatically before you see it.
+- Fixed: blank frames at every change of scene.
+- The first frame shows the whole object and its caption.
+- The sketchboard shows every beat, numbered.
+- Setup is shorter and clearer.
+
 ## 1.1.0 (free)
 - Ready objects: over 2,000 line icons that draw themselves on.
 - Built-in sound: five effects made by code on your computer.

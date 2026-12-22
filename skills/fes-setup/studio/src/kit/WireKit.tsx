@@ -111,7 +111,7 @@ export const GLOW = 'drop-shadow(0 0 3px rgba(255,255,255,0.95)) drop-shadow(0 0
 
 export const WireStage: React.FC<{children: React.ReactNode; cam?: V3; look?: V3; fov?: number; solid?: boolean; color?: string}> = ({children, cam = [0, 3.9, 16.5], look = [0, 1.15, 0], fov = 34, solid = false, color = '#F0B93A'}) => (
   <AbsoluteFill style={{background: solid ? 'linear-gradient(180deg, #16253D 0%, #0B111C 70%)' : '#000'}}>
-    <div style={{position: 'absolute', inset: 0, filter: solid ? undefined : GLOW, transform: 'translateY(-190px)'}}>{/* lifted so the subject sits about 40% down the frame, inside the platform safe box */}
+    <div style={{position: 'absolute', inset: 0, filter: solid ? undefined : GLOW, transform: 'translateY(-140px) scale(0.9)', transformOrigin: '50% 45%'}}>{/* lifted so the subject sits about 40% down the frame, inside the platform safe box */}
       <ThreeCanvas width={1080} height={1920} gl={{alpha: true, antialias: true, preserveDrawingBuffer: true}}
         camera={{position: cam, fov, near: 0.1, far: 120}}
         onCreated={({camera, gl}) => { camera.lookAt(...look); gl.setClearColor(0x000000, 0); }}
@@ -133,9 +133,10 @@ export const slideY = (lf: number, len: number, trans = 12) => {
 };
 
 /** caption. font: CSS family from the brand kit. hi: one word of `text` shown in the accent colour. */
-export const Cap: React.FC<{lf: number; len: number; text: string; sub?: string; font?: string; hi?: string; accent?: string}> = ({lf, len, text, sub, font, hi, accent}) => {
-  const o = Math.min(tween(lf, 6, 16, 0, 1, 'slowOut'), tween(lf, len - 12, len - 2, 1, 0, 'slowIn'));
-  const y = tween(lf, 6, 16, 18, 0, 'slowOut');
+export const Cap: React.FC<{lf: number; len: number; text: string; sub?: string; font?: string; hi?: string; accent?: string; first?: boolean}> = ({lf, len, text, sub, font, hi, accent, first}) => {
+  // first = the opening caption: readable on frame 0, because the first second decides whether people stay
+  const o = Math.min(first ? 1 : tween(lf, 6, 16, 0, 1, 'slowOut'), tween(lf, len - 12, len - 2, 1, 0, 'slowIn'));
+  const y = first ? 0 : tween(lf, 6, 16, 18, 0, 'slowOut');
   const at = hi ? text.toLowerCase().indexOf(hi.toLowerCase()) : -1;
   const body = at < 0 ? text : (
     <>{text.slice(0, at)}<span style={{color: accent ?? '#FFFFFF', fontWeight: 600}}>{text.slice(at, at + hi!.length)}</span>{text.slice(at + hi!.length)}</>
