@@ -8,12 +8,15 @@ import {END_CARD_FRAMES, EndCard} from './Brand';
 import {fontFamily} from './Fonts';
 import {IconObj, hasIcon, iconMove} from './Icons';
 import {ModelObj, hasModel, modelMove} from './Models';
+import {SCENE_BEATS} from './Scenes';
+import type {SceneFields} from './scene-rules.mjs';
 
 /** hi: one word of the caption to show in the accent colour */
 export type Sfx = 'whoosh' | 'impact' | 'riser' | 'pop' | 'tap';
 /** sfx: one of the five kit sounds, played at frame sfxAt of the beat (default 0). say: the sentence an AI voice reads for this beat.
+ *  show, from, was, labels: what a ready scene shows (scene-rules.mjs says which scene takes which).
  *  move: what a ready object does. A 3D prop: turn, hop, double, stack, drive. An icon: draw, fly, beat. Left out, the object picks its own. */
-export type ReelBeat = {obj: string; cap: string; sub?: string; hi?: string; frames?: number; yaw?: number; move?: string; sfx?: Sfx; sfxAt?: number; say?: string};
+export type ReelBeat = {obj: string; cap: string; sub?: string; hi?: string; frames?: number; yaw?: number; move?: string; sfx?: Sfx; sfxAt?: number; say?: string} & Pick<SceneFields, 'show' | 'from' | 'was' | 'labels'>;
 /** color: any CSS colour for the lines or solid shapes (default ice white). color2: an optional second brand colour (the floor in the solid
  *  look, the small line under the caption). look: '3d' (camera above, depth) or '2d' (flat, straight-on). title and kind are notes for the
  *  studio scripts (the file name, the kind of reel) and are not drawn. */
@@ -63,6 +66,11 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   const TRANS = 12;
   /** a beat's object, wherever it comes from: the built-in library, your own beats, or an icon */
   const resolve = (bt: ReelBeat, first = false) => {
+    const scene = Object.prototype.hasOwnProperty.call(SCENE_BEATS, bt.obj) ? SCENE_BEATS[bt.obj] : null;
+    if (scene) {
+      const n = bt.frames ?? DEFAULT_BEAT, what = JSON.stringify([bt.show, bt.from, bt.was, bt.labels, bt.cap, bt.hi, bt.sub, n]);
+      return {Obj: ready(`scene:${bt.obj}|${what}|${first}`, (p) => <scene.Obj f={p.f} b={bt} first={first} len={n} />), principle: scene.principle, yaw: scene.yaw};
+    }
     const icon = bt.obj.startsWith('icon:') ? bt.obj.slice(5) : null;
     if (icon && !hasIcon(icon)) throw new Error(`No icon called "${icon}". Find one with: node objects.mjs find <word>`);
     const model = bt.obj.startsWith('model:') ? bt.obj.slice(6) : null;
@@ -73,7 +81,7 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
     }
     const iv = icon ? iconMove(icon, bt.move) : 'draw';
     const e = icon ? {Obj: ready(`icon:${icon}|${iv}|${first}`, (p) => <IconObj name={icon} f={p.f} first={first} move={iv} />), principle: MOVE_PRINCIPLE[iv], yaw: iv === 'draw' ? -0.22 : 0} : all[bt.obj];
-    if (!e) throw new Error(`Unknown beat "${bt.obj}". Known beats: ${Object.keys(all).join(', ')}. Or use an icon: node objects.mjs find <word>`);
+    if (!e) throw new Error(`Unknown beat "${bt.obj}". Known beats: ${Object.keys({...all, ...SCENE_BEATS}).join(', ')}. Or use an icon: node objects.mjs find <word>`);
     return e;
   };
   const entry = resolve(b, idx === 0);
@@ -88,18 +96,21 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   }
   layers.push({key: `in${idx}`, Obj: entry.Obj, y: idx === 0 ? 0 : slide - SCROLL, local: lf, yaw: (b.yaw ?? entry.yaw) + lf * 0.0025});
   const flat = look === '2d';
+  // a beat with the user's own picture keeps the picture's real colours: while it is on screen the lines are drawn in the colour directly
+  const ownColours = layers.some((l) => SCENE_BEATS[beats[Number(l.key.replace(/\D/g, ''))].obj]?.ownColours);
+  const tint = color && !solid && ownColours ? color : undefined;
   return (
     <AbsoluteFill style={{background: '#000'}}>
       {sound_}
-      <WireStage solid={solid} color={color} color2={color2} {...(flat ? {cam: [0, 1.7, 52] as [number, number, number], look: [0, 1.7, 0] as [number, number, number], fov: 11} : {})}>
+      <WireStage solid={solid} color={color} color2={color2} flat={flat} font={ff} tint={tint} {...(flat ? {cam: [0, 1.7, 52] as [number, number, number], look: [0, 1.7, 0] as [number, number, number], fov: 11} : {})}>
         {layers.map((l) => (
           <group key={l.key} position={[0, l.y, 0]} rotation={[0, flat ? 0 : l.yaw, 0]}>
             <l.Obj f={l.local} />
           </group>
         ))}
       </WireStage>
-      {color && !solid ? <AbsoluteFill style={{background: color, mixBlendMode: 'multiply'}} /> : null}
-      <Cap lf={lf} len={len} text={b.cap} sub={b.sub} font={ff} hi={b.hi} accent={color} accent2={color2} first={idx === 0} last={idx === beats.length - 1 && !endCard} />
+      {color && !solid && !tint ? <AbsoluteFill style={{background: color, mixBlendMode: 'multiply'}} /> : null}
+      <Cap lf={lf} len={len} text={SCENE_BEATS[b.obj]?.ownWords ? '' : b.cap} sub={b.sub} font={ff} hi={b.hi} accent={color} accent2={color2} first={idx === 0} last={idx === beats.length - 1 && !endCard} />
     </AbsoluteFill>
   );
 };

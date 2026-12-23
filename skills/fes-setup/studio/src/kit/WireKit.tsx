@@ -14,8 +14,9 @@ export const WIRE = '#F4F7FF';
 export type V3 = [number, number, number];
 
 /** which style the primitives draw in. 'wire' = glowing lines, 'solid' = filled, lit, low-poly objects in the brand colour.
- *  Provided INSIDE the stage, so every beat (yours too) works in both styles without changes. */
-export const LookCtx = createContext<{solid: boolean; color: string; color2?: string}>({solid: false, color: '#F0B93A'});
+ *  Provided INSIDE the stage, so every beat (yours too) works in both styles without changes.
+ *  flat: seen straight on. ink: the colour lines are drawn in. font: the caption font from the brand kit. */
+export const LookCtx = createContext<{solid: boolean; color: string; color2?: string; flat?: boolean; ink?: string; font?: string}>({solid: false, color: '#F0B93A'});
 const Mat: React.FC<{color: string; o?: number}> = ({color, o = 1}) => (
   <meshStandardMaterial color={color} flatShading roughness={0.55} metalness={0.05} transparent={o < 1} opacity={o} />
 );
@@ -50,8 +51,8 @@ export const circlePts = (r: number, n = 40, plane: 'xz' | 'xy' | 'yz' = 'xz'): 
   });
 
 export const Ln: React.FC<{pts: V3[]; w?: number; o?: number; seg?: boolean}> = ({pts, w = 3.2, o = 1, seg}) => {
-  const {solid} = useContext(LookCtx);
-  return <Line points={pts} segments={seg} lineWidth={solid ? w * 2.4 : w} color={solid ? '#FFF7E3' : WIRE} transparent opacity={o} />;
+  const {solid, ink} = useContext(LookCtx);
+  return <Line points={pts} segments={seg} lineWidth={solid ? w * 2.4 : w} color={solid ? '#FFF7E3' : ink ?? WIRE} transparent opacity={o} />;
 };
 
 /** a polyline walked at constant speed, so a tube along it can be drawn on bit by bit */
@@ -152,18 +153,24 @@ export const ShadowRing: React.FC<{x?: number; z?: number; height: number; r?: n
 };
 
 // ---------- scene shell: black bg, glow, camera, beat slide transition
-export const GLOW = 'drop-shadow(0 0 3px rgba(255,255,255,0.95)) drop-shadow(0 0 12px rgba(190,215,255,0.7)) drop-shadow(0 0 30px rgba(120,160,255,0.35))';
+const rgb = (hex: string) => { const c = new THREE.Color(hex); const n = c.getHex(); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+/** two colours multiplied, which is what laying one over the other with "multiply" gives */
+const times = (a: number[], b: number[]) => a.map((v, i) => Math.round((v * b[i]) / 255));
+const glowOf = (tint: string) => { const t = rgb(tint), g = (c: number[]) => times(c, t).join(','); return `drop-shadow(0 0 3px rgba(${g([255, 255, 255])},0.95)) drop-shadow(0 0 12px rgba(${g([190, 215, 255])},0.7)) drop-shadow(0 0 30px rgba(${g([120, 160, 255])},0.35))`; };
+export const GLOW = glowOf('#FFFFFF');
 
+// tint: draw the lines and their glow in this colour directly. The reel normally colours a finished line picture as a whole; a beat that
+// holds the user's own picture cannot be coloured that way, so its lines are tinted here and the picture keeps its real colours.
 // the drawing area ends above the bottom of the frame; fade its lower edge so an object scrolling in appears softly instead of being cut by a straight line
 const STAGE_FADE = 'linear-gradient(to bottom, #000 0%, #000 78%, transparent 95%)';
-export const WireStage: React.FC<{children: React.ReactNode; cam?: V3; look?: V3; fov?: number; solid?: boolean; color?: string; color2?: string}> = ({children, cam = [0, 3.9, 16.5], look = [0, 1.15, 0], fov = 34, solid = false, color = '#F0B93A', color2}) => (
+export const WireStage: React.FC<{children: React.ReactNode; cam?: V3; look?: V3; fov?: number; solid?: boolean; color?: string; color2?: string; flat?: boolean; tint?: string; font?: string}> = ({children, cam = [0, 3.9, 16.5], look = [0, 1.15, 0], fov = 34, solid = false, color = '#F0B93A', color2, flat, tint, font}) => (
   <AbsoluteFill style={{background: solid ? 'linear-gradient(180deg, #16253D 0%, #0B111C 70%)' : '#000'}}>
-    <div style={{position: 'absolute', inset: 0, filter: solid ? undefined : GLOW, transform: 'translateY(-165px) scale(0.86)', transformOrigin: '50% 45%', WebkitMaskImage: STAGE_FADE, maskImage: STAGE_FADE}}>{/* lifted so the subject sits in the upper part of the platform safe box and leaves room for a big caption */}
+    <div style={{position: 'absolute', inset: 0, filter: solid ? undefined : tint ? glowOf(tint) : GLOW, transform: 'translateY(-165px) scale(0.86)', transformOrigin: '50% 45%', WebkitMaskImage: STAGE_FADE, maskImage: STAGE_FADE}}>{/* lifted so the subject sits in the upper part of the platform safe box and leaves room for a big caption */}
       <ThreeCanvas width={1080} height={1920} gl={{alpha: true, antialias: true, preserveDrawingBuffer: true}}
         camera={{position: cam, fov, near: 0.1, far: 120}}
         onCreated={({camera, gl}) => { camera.lookAt(...look); gl.setClearColor(0x000000, 0); }}
         style={{position: 'absolute', inset: 0}}>
-        <LookCtx.Provider value={{solid, color, color2}}>
+        <LookCtx.Provider value={{solid, color, color2, flat, font, ink: tint ? `rgb(${times(rgb(WIRE), rgb(tint)).join(',')})` : WIRE}}>
           {solid ? (<><ambientLight intensity={0.85} /><directionalLight position={[5, 9, 7]} intensity={2.1} /><directionalLight position={[-6, 3, -4]} intensity={0.5} color="#9FC3FF" /></>) : null}
           {children}
         </LookCtx.Provider>

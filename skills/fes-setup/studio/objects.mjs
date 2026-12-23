@@ -6,6 +6,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {SCENES, isScene} from './src/kit/scene-rules.mjs';
+
+export {SCENES, sceneProblem} from './src/kit/scene-rules.mjs'; // the ready scenes and what each one needs
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
@@ -17,7 +20,7 @@ export const MOVES = {model: ['turn', 'hop', 'double', 'stack', 'drive'], icon: 
 export const moveProblem = (obj, move) => {
   if (move === undefined || move === null || move === 'none') return null;
   const kind = String(obj).startsWith('model:') ? 'model' : String(obj).startsWith('icon:') ? 'icon' : null;
-  if (!kind) return `"${obj}" is a ready animated beat and takes no move. Remove "move".`;
+  if (!kind) return `"${obj}" is a ready ${isScene(obj) ? 'scene' : 'animated beat'} and takes no move. Remove "move".`;
   if (MOVES[kind].includes(move)) return null;
   return `there is no move called "${move}" for ${kind === 'model' ? 'a 3D prop' : 'an icon'}. Use one of: ${MOVES[kind].join(', ')}`;
 };
@@ -70,7 +73,7 @@ export const library = () => {
   return lib;
 };
 
-/** is this `obj` value something the studio can draw? own beats in src/my/ start with a capital and are taken on trust */
+/** is this `obj` value something the studio can draw? own beats start with a capital and live in src/my/ */
 export const exists = (obj) => {
   const L = library();
   if (typeof obj !== 'string' || !obj) return false;
@@ -78,7 +81,12 @@ export const exists = (obj) => {
   if (obj.startsWith('icon:tabler/')) return L.tablerSet.has(obj.slice(12));
   if (obj.startsWith('icon:')) return Boolean(L.tags[obj.slice(5)]);
   if (obj.startsWith('model:')) return L.models.some((m) => m.name === obj.slice(6));
-  return /^[A-Z]/.test(obj);
+  if (!/^[A-Z]/.test(obj)) return false;
+  if (BUILT_IN[obj] || isScene(obj)) return true;
+  try { // named anywhere in the user's own files, comments aside
+    const my = path.join(here, 'src', 'my'), code = fs.readdirSync(my).filter((f) => /\.(ts|tsx|js|jsx)$/.test(f)).map((f) => fs.readFileSync(path.join(my, f), 'utf8').replace(/^\s*\/\/.*$/gm, '')).join('\n');
+    return new RegExp(`\\b${obj.replace(/\W/g, '')}\\b`).test(code);
+  } catch { return true; }
 };
 
 /** which look the user has: solid shows 3D props first; the line looks show icons first and only props that read as outlines */
@@ -113,6 +121,8 @@ export const find = (words, {look = lookInUse(), max = 12} = {}) => {
   const direct = rank(false);
   const hits = rank(true);
   if (!direct.length && hits.length) out.push(`Nothing is called "${q.join(' ')}". Nearest:`);
+  // the scenes come with the line to copy; a word with a number in it is most likely something to count to
+  for (const [name, s] of Object.entries(SCENES)) if (q.some((w) => [w, ...plainForms(w)].some((v) => s.words.split(' ').includes(v)) || name.toLowerCase() === w || (name === 'CountUp' && /\d/.test(w)))) out.push(`${name}  (ready scene: ${s.example})`);
   for (const [name, words2] of Object.entries(BUILT_IN)) if (q.some((w) => words2.split(' ').includes(w) || name.toLowerCase() === w)) out.push(`${name}  (built-in animated beat)`);
   const props = L.models.filter((m) => solid || m.lines !== false).map((m) => [m, score(m.name, m.tags)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).slice(0, 4)
     .map(([m]) => `model:${m.name}  (3D prop: ${m.tags.slice(0, 3).join(', ')}${m.move ? `; moves by itself: ${m.move}` : ''})`);
@@ -127,7 +137,7 @@ export const count = (look = lookInUse()) => {
   const L = library();
   if (!L) return 'The object library is not installed yet. Run setup first.';
   const props = L.models.filter((m) => look === 'solid' || m.lines !== false).length;
-  return `${Object.keys(L.tags).length + L.tabler.length} icons + ${props} 3D props + ${Object.keys(BUILT_IN).length} built-in beats`;
+  return `${Object.keys(L.tags).length + L.tabler.length} icons + ${props} 3D props + ${Object.keys(BUILT_IN).length} built-in beats + ${Object.keys(SCENES).length} ready scenes`;
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

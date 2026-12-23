@@ -55,6 +55,17 @@ It prints their colour, their last reels (make this one different: another openi
 
 Some objects move by themselves with no `"move"`: a car drives, the burger stacks, a plane or rocket flies, headphones and a heart keep time. `"move": "none"` keeps any object calm. Pick the move the caption is about, use at most three moves in a reel, and never the same move on two beats in a row. `Flower` is a ready beat on its own: a flower that opens petal by petal.
 
+**Show their own thing.** When a beat is about a number, a few words, a price or results, use a ready scene as the `obj` instead of an icon. They ask in plain words; you fill in the fields:
+
+| They say | Beat |
+|---|---|
+| "we got 38 new clients" | `{"obj": "CountUp", "show": "38", "cap": "new clients"}` counts up to it. Write the number as they say it: `"€1,200"`, `"38%"`, `"4.9"` |
+| "just say OPEN LATE, huge" | `{"obj": "BigWords", "cap": "Open late", "hi": "late"}` 1 to 3 words fill the frame; the caption is the picture |
+| "it was 40, now it's 25" | `{"obj": "Price", "was": "€40", "show": "€25", "cap": "this week"}` the old price is struck out |
+| "sales went from 3 to 9" | `{"obj": "LineChart", "show": [3, 5, 4, 9], "labels": ["Jan", "Dec"], "cap": "sales this year"}` 2 to 12 numbers; without `labels` the first and last number are shown |
+
+Only use numbers and prices they gave you; never fill in points of a chart they did not say. With only two known values, give two. Scenes take no `move`, and at most three of them belong in one reel.
+
 Write `fes-studio/reel.json`:
 
 ```json
@@ -67,6 +78,7 @@ Write `fes-studio/reel.json`:
 - `kind`: `business`, `story`, `facts` or `other`.
 - `cap`: 1 to 3 words. `hi`: the one word of the caption that carries the meaning; it is shown in their colour.
 - `move` (optional, per beat): see "Make it do something".
+- `show`, `was`, `labels` (only for the ready scenes): see "Show their own thing".
 - `frames` (optional, per beat): 30 per second, default 66.
 - Leave out colour, music and sound: the studio fills them in from what they chose, and picks a different piano track from last time. If they name a colour in words for this reel, add `"color"` with a clear, bright hex (orange `#FF8A1F`, green `#3DDC84`, red `#FF4D4D`, purple `#A78BFA`).
 
@@ -127,7 +139,7 @@ No menu, no other question. They will say what they want next.
 
 **Music.** Four piano tracks ship with the skill: `calm`, `bright`, `playful`, `tender`. The studio picks one that differs from the last reel; set `"music"` yourself when one clearly fits the idea better, or `"music": "none"` if they ask for no music. It sits quietly under a voice and fades out at the end. Never download music.
 
-**Effects.** Five sounds are made by code on this computer: `whoosh`, `impact`, `riser`, `pop`, `tap`. A soft whoosh is added on every change of beat, and a beat can carry one sound at a frame: `{"sfx": "impact", "sfxAt": 36}`. Match a sound to a visible motion, never repeat the same sound on every beat. The moves land on a fixed frame, which is where an `impact` or `tap` belongs: `stack` at 25, `double` at 36, `hop` at 43. No chimes, dings or beeps, ever. `"sound": false` turns effects off.
+**Effects.** Five sounds are made by code on this computer: `whoosh`, `impact`, `riser`, `pop`, `tap`. A soft whoosh is added on every change of beat, and a beat can carry one sound at a frame: `{"sfx": "impact", "sfxAt": 36}`. Match a sound to a visible motion, never repeat the same sound on every beat. The moves land on a fixed frame, which is where an `impact` or `tap` belongs: `stack` at 25, `double` at 36, `hop` at 43. In the scenes: `CountUp` lands at 32, `Price` is struck at 17 and lands at 29, the words of `BigWords` land at 8, 15 and 22. No chimes, dings or beeps, ever. `"sound": false` turns effects off.
 
 ## Rules that make reels people send (apply them silently)
 

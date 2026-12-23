@@ -19,6 +19,11 @@ Before writing or changing any motion, read `craft.md` (next to this file): the 
 | `Pole` | Follow-through | a jointed pole where each joint lags and rings after the stop |
 | `Arc` | Arcs | a thrown ball leaving fading dots along a curve |
 | `Timing` | Timing | a heavy box drops fast, a light balloon floats and sways |
+| `Flower` | Follow-through | a flower opens petal by petal, then sways |
+| `CountUp` | Slow in, slow out | a number starts gently, races and eases into its final value |
+| `BigWords` | Exaggeration | words come in far too big and slam into place |
+| `Price` | Anticipation | the pen draws back, strikes the old price, and the new one pushes it away |
+| `LineChart` | Staging | one line draws itself; only the leading dot asks for attention |
 
 ## The object library
 
@@ -28,10 +33,8 @@ Over 7,000 icons are ready as objects. `node fes.mjs plan <word> <word> ...` ins
 
 | Principle | Object and proof |
 |---|---|
-| Staging | one lit object in a dark room while the rest dims |
 | Straight ahead and pose to pose | a line drawing itself next to keyframe ghosts |
 | Secondary action | a walking cube with a tail that wags on its own |
-| Exaggeration | the same bounce at 1x, then at 1.6x squash |
 | Solid drawing | a rotating cube whose lines keep perspective |
 | Appeal | a simple creature face that blinks, eyes leading the head |
 
@@ -47,6 +50,10 @@ A principle is also a meaning. Pick the object by what the beat has to say:
 | consequences that arrive late | `Pole` |
 | a journey, a trajectory, growth | `Arc` |
 | heavy against light, two outcomes | `Timing` |
+| a number of theirs | `CountUp` |
+| one line that must land | `BigWords` |
+| a lower price | `Price` |
+| change over time | `LineChart` |
 
 ## Look rules (glowing lines)
 
