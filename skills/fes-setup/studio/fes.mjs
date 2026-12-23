@@ -10,6 +10,7 @@ import {spawn, spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {engineDir, ffmpeg, system, toolProblem} from './ffmpeg.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const at = (...p) => path.join(here, ...p);
@@ -46,19 +47,21 @@ const bar = (job, n, total, label, since = t0) => {
 // ---------- small helpers
 const run = (file, args = [], opts = {}) => spawnSync(process.execPath, [at(file), ...args], {cwd: here, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts});
 const ready = () => Boolean(readJson(at('.fes', 'ready.json')));
-const needReady = () => { if (!ready()) stop('the studio is not set up yet (or setup was cut off). Run: node fes.mjs setup'); };
+/** is the installed engine the one for this kind of computer? A studio folder copied from a PC to a Mac holds the wrong one. */
+const engineFits = () => { const was = readJson(at('.fes', 'ready.json'))?.system ?? readJson(at('.fes', 'setup.json'))?.system; return Boolean(engineDir(here)) && (!was || was === system()); };
+const needReady = () => {
+  if (!ready()) stop('the studio is not set up yet (or setup was cut off). Run: node fes.mjs setup');
+  if (!engineFits()) stop('this studio was set up on another kind of computer, so its video engine does not run here. Your reels and settings are fine. Run: node fes.mjs setup');
+};
+/** draw or render with the graphics path that worked in setup */
+const graphics = (gl = readJson(at('.fes', 'ready.json'))?.gl) => (gl && !process.env.REMOTION_GL ? {env: {...process.env, REMOTION_GL: gl}} : {});
 const COLOURS = {white: '#F4F7FF', 'ice white': '#F4F7FF', gold: '#F0B93A', blue: '#39A0FF', 'neon blue': '#39A0FF', pink: '#FF4FA3', 'hot pink': '#FF4FA3', orange: '#FF8A1F', green: '#3DDC84', red: '#FF4D4D', purple: '#A78BFA'};
 const colour = (v) => (v ? COLOURS[String(v).toLowerCase().trim()] ?? String(v).trim() : undefined);
 const LOOKS = {lines: {style: 'wire', look: '3d'}, solid: {style: 'solid', look: '3d'}, flat: {style: 'wire', look: '2d'}};
 const lookName = (p) => (p?.style === 'solid' ? 'solid 3D' : p?.look === '2d' ? 'flat 2D' : 'glowing lines');
 const MUSIC = ['calm', 'bright', 'playful', 'tender'];
 const lastRows = (n = 5) => { try { return fs.readFileSync(at('.fes', 'history.jsonl'), 'utf8').split('\n').filter(Boolean).slice(-n).map((l) => JSON.parse(l)); } catch { return []; } };
-const ffmpeg = () => {
-  const dir = at('node_modules', '@remotion');
-  try { for (const d of fs.readdirSync(dir)) if (d.startsWith('compositor-')) for (const n of ['ffmpeg.exe', 'ffmpeg']) { const p = path.join(dir, d, n); if (fs.existsSync(p)) return p; } } catch { /* fall through */ }
-  return 'ffmpeg';
-};
-const seconds = (file) => { const m = String(spawnSync(ffmpeg(), ['-hide_banner', '-i', file]).stderr).match(/Duration: (\d+):(\d+):([\d.]+)/); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : 0; };
+const seconds = (file) => { const m = String(ffmpeg(here, ['-hide_banner', '-i', file]).stderr).match(/Duration: (\d+):(\d+):([\d.]+)/); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : 0; };
 
 /** write the user's choices. Only what was asked for changes; nothing they set earlier is lost. */
 const saveChoices = () => {
@@ -121,7 +124,7 @@ const useAudio = (file, label) => {
   const reel = readJson(at('reel.json'));
   if (!reel?.beats?.length) stop('write the beats in reel.json first');
   const secs = seconds(at('public', file));
-  if (!secs) stop('that file is not a sound the studio can read. Use an mp3, m4a or wav.');
+  if (!secs) stop(toolProblem(here) ?? 'that file is not a sound the studio can read. Use an mp3, m4a or wav.');
   if (secs > 60) stop(`the recording is ${Math.round(secs)} seconds long. A reel is 8 to 30 seconds: use a shorter one.`);
   reel.audio = file;
   fitBeats(reel, Math.ceil(secs * 30) + 12);
@@ -148,19 +151,27 @@ if (cmd === 'setup') {
     process.exit(r.status ?? 1);
   }
   if (parseInt(process.versions.node, 10) < 18) stop(`Node.js ${process.versions.node} is too old. Install the LTS version from nodejs.org, then run this again.`);
-  if (ready() && readJson(at('.fes', 'ready.json')).version === VERSION) {
+  if (process.platform === 'win32' && process.arch !== 'x64') stop('the video engine does not run on this computer: on Windows it needs an Intel or AMD chip and the Node.js file that ends in x64.msi. Laptops with an ARM chip (Snapdragon) are not supported.');
+  if (ready() && engineFits() && readJson(at('.fes', 'ready.json')).version === VERSION) {
     if (flag('color') || flag('colour') || flag('look')) { saveChoices(); say('Saved. Your next reel uses it.'); } else say(`The studio is already set up (version ${VERSION}).`);
     process.exit(0);
   }
-  const done = readJson(at('.fes', 'setup.json')) ?? {}; //   so a run that was cut off carries on where it stopped
-  const mark = (k) => { done[k] = true; writeJson(at('.fes', 'setup.json'), done); };
+  let done = readJson(at('.fes', 'setup.json')) ?? {}; //     so a run that was cut off carries on where it stopped
+  if ((ready() || done.installed) && !engineFits()) { //       the folder came from another computer: only the engine is replaced
+    say('Installing the video engine for this computer. Your reels and settings stay as they are.');
+    const old = at('node_modules');
+    if (fs.lstatSync(old, {throwIfNoEntry: false})?.isSymbolicLink()) fs.unlinkSync(old); else fs.rmSync(old, {recursive: true, force: true, maxRetries: 3, retryDelay: 200});
+    for (const f of [at('package-lock.json'), at('.fes', 'ready.json'), at('.fes', 'setup.json')]) fs.rmSync(f, {force: true});
+    done = {};
+  }
+  const mark = (k) => { done[k] = true; done.system = system(); writeJson(at('.fes', 'setup.json'), done); };
   const TOTAL = 4;
   let since = Date.now();
   // 1 install
   if (!done.installed || !fs.existsSync(at('node_modules', 'remotion'))) {
     const npm = () => spawnSync('npm install --no-audit --no-fund --loglevel=error', {cwd: here, shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
     let r = npm(); if (r.status !== 0) r = npm(); //            one quiet second try
-    if (r.status !== 0 || !fs.existsSync(at('node_modules', 'remotion'))) stop(`the install did not finish. Check the internet connection, then run the same command again.\n${String(r.stderr || r.stdout || '').trim().split(/\r?\n/).slice(-4).join('\n')}`);
+    if (r.status !== 0 || !fs.existsSync(at('node_modules', 'remotion')) || !engineDir(here)) stop(`the install did not finish. Check the internet connection, then run the same command again.\n${String(r.stderr || r.stdout || '').trim().split(/\r?\n/).slice(-4).join('\n')}`);
     mark('installed');
   }
   bar('setup', 1, TOTAL, 'installed', since); since = Date.now();
@@ -180,10 +191,11 @@ if (cmd === 'setup') {
     Object.assign(sample, PREMIUM ? {style: profile.style, look: profile.look, color: brand.accent, font: brand.font} : {color: profile.color});
     writeJson(at('reel.json'), sample);
   }
-  let f = run('frames.mjs'); if (f.status !== 0) f = run('frames.mjs');
-  if (f.status !== 0) f = run('frames.mjs', [], {env: {...process.env, REMOTION_GL: 'swangle'}}); // some graphics cards need the software path
+  let gl = readJson(at('.fes', 'ready.json'))?.gl;
+  let f = run('frames.mjs', [], graphics(gl)); if (f.status !== 0) f = run('frames.mjs', [], graphics(gl));
+  if (f.status !== 0 && gl !== 'swangle') { gl = 'swangle'; f = run('frames.mjs', [], {env: {...process.env, REMOTION_GL: gl}}); } // some graphics cards need the software path; it is kept for every later reel
   if (f.status !== 0 || !fs.existsSync(at('out', 'frames', 'sheet.png'))) stop(`the first preview could not be drawn. Run the same command again.\n${String(f.stderr || '').trim().split(/\r?\n/).slice(-4).join('\n')}`);
-  writeJson(at('.fes', 'ready.json'), {version: VERSION, at: new Date().toISOString().slice(0, 10)});
+  writeJson(at('.fes', 'ready.json'), {version: VERSION, at: new Date().toISOString().slice(0, 10), system: system(), ...(gl ? {gl} : {})});
   bar('setup', 4, TOTAL, 'studio ready', since);
   say('preview: fes-studio/out/frames/sheet.png');
 } else if (cmd === 'plan') {
@@ -203,7 +215,7 @@ if (cmd === 'setup') {
 } else if (cmd === 'sheet') {
   needReady();
   const reel = await loadReel();
-  let f = run('frames.mjs'); if (f.status !== 0) f = run('frames.mjs'); //   one quiet second try
+  let f = run('frames.mjs', [], graphics()); if (f.status !== 0) f = run('frames.mjs', [], graphics()); //   one quiet second try
   if (f.status !== 0 || !fs.existsSync(at('out', 'frames', 'sheet.png'))) stop(`the sketchboard could not be drawn.\n${String(f.stderr || f.stdout || '').trim().split(/\r?\n/).filter((l) => l.trim()).slice(-5).join('\n')}`);
   reel.beats.slice(0, 6).forEach((b, i) => say(`  ${i + 1}: ${b.cap}  (${b.obj})`));
   bar('reel', 2, 3, 'frames ready');
@@ -211,7 +223,7 @@ if (cmd === 'setup') {
 } else if (cmd === 'make') {
   needReady();
   const reel = await loadReel();
-  const r = run('finish.mjs');
+  const r = run('finish.mjs', [], graphics());
   const lines = String(r.stdout || '').split(/\r?\n/).filter(Boolean);
   fs.mkdirSync(at('.fes'), {recursive: true});
   fs.writeFileSync(at('.fes', 'last-check.txt'), lines.join('\n') + '\n');

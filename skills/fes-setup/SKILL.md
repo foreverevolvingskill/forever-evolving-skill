@@ -15,7 +15,7 @@ Buttons: use your question tool (in Claude Code `AskUserQuestion`), labels of 1 
 
 ## The three steps
 
-If `fes-studio/.fes/ready.json` exists, setup is done: say "You are set up." and stop.
+If `fes-studio/.fes/ready.json` exists, run `node fes.mjs setup` inside `fes-studio` with no options, say "You are set up." and stop. It ends at once when all is well, and installs the video engine again if the folder was copied from another kind of computer (a PC to a Mac, for example).
 
 ### 1. One question
 
@@ -34,7 +34,7 @@ From the user's project folder (the folder the conversation is in), run one comm
 
 The colour is a name (`white`, `gold`, `blue`, `pink`, `orange`, `green`, `red`, `purple`) or a hex code such as `"#39A0FF"`.
 
-It copies the studio to `./fes-studio`, installs it, makes the sound effects, checks everything and draws the first preview. It can run for up to 10 minutes: give it your longest timeout, or run it in the background and wait. **If it is cut off, run the same command again; it carries on where it stopped.** If `node` itself is missing, tell them to install the LTS version from nodejs.org and come back. That is the only thing they must do themselves.
+It copies the studio to `./fes-studio`, installs it, makes the sound effects, checks everything and draws the first preview. It can run for up to 10 minutes: give it your longest timeout, or run it in the background and wait. **If it is cut off, run the same command again; it carries on where it stopped.** If `node` itself is missing, tell them to install the LTS version from nodejs.org (Windows: the file that ends in x64.msi; Mac: the file that ends in .pkg), then quit Claude fully and open it again (on a Mac: Cmd+Q), and come back. That is the only thing they must do themselves.
 
 It prints four progress lines and a last line with the preview. Do not relay anything else it prints.
 
@@ -58,6 +58,7 @@ The command prints `[fix]` and one plain line. Do what it says and run the same 
 
 ## Good to know (for you, not to be recited)
 
+- Windows laptops with an ARM chip (Snapdragon) are not supported by the video engine. Setup says so before it installs anything.
 - Remotion, the video engine underneath, is free for individuals and for companies of up to three people. Bigger companies need their own Remotion licence (remotion.dev/license). Say this in one line only if they say they work at a larger company.
-- The studio needs about 500 MB, in the folder it was set up in. If they open another folder later, point them back to this one instead of installing twice.
+- The studio needs about 860 MB, in the folder it was set up in. If they open another folder later, point them back to this one instead of installing twice.
 - Works in any AI coding agent that can read this folder and run commands. Tool names differ between agents; the steps do not.

@@ -3,22 +3,16 @@
 // Checks: length, an empty first frame, blank frames, anything frozen for 2 s or more, whether sound is present and how loud,
 // and (on a black background) whether the picture stays inside the platform safe box. One line per check, then a verdict.
 // It reads the video with the small ffmpeg that Remotion installs, so nothing extra is needed.
-import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {ffmpeg, toolProblem} from './ffmpeg.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 if (!process.argv[2]) { console.log('[fix] say which video to check: node qa.mjs <video file>'); process.exit(1); }
 const file = path.resolve(here, process.argv[2]);
 if (!fs.existsSync(file)) { console.log(`[fix] there is no video at ${process.argv[2]}`); process.exit(1); }
-const findFfmpeg = () => {
-  const dir = path.join(here, 'node_modules', '@remotion');
-  try { for (const d of fs.readdirSync(dir)) if (d.startsWith('compositor-')) for (const n of ['ffmpeg.exe', 'ffmpeg']) { const p = path.join(dir, d, n); if (fs.existsSync(p)) return p; } } catch { /* fall through */ }
-  return 'ffmpeg';
-};
-const FF = findFfmpeg();
-const run = (args) => spawnSync(FF, ['-hide_banner', '-loglevel', 'info', ...args], {maxBuffer: 256 * 1024 * 1024});
+const run = (args) => ffmpeg(here, ['-hide_banner', '-loglevel', 'info', ...args]);
 const lines = []; let fixes = 0;
 const ok = (m) => lines.push(`[ok]   ${m}`), fix = (m) => { fixes++; lines.push(`[fix]  ${m}`); }, note = (m) => lines.push(`[note] ${m}`);
 
@@ -27,7 +21,7 @@ const dm = info.match(/Duration: (\d+):(\d+):([\d.]+)/);
 const dur = dm ? +dm[1] * 3600 + +dm[2] * 60 + +dm[3] : 0;
 const fps = +(info.match(/([\d.]+) fps/) || [])[1] || 30;
 const hasAudio = /Stream #.*Audio/.test(info);
-if (!dur) { console.log('[fix] the file is not a readable video'); process.exit(1); }
+if (!dur) { console.log(`[fix] ${toolProblem(here) ?? 'the file is not a readable video'}`); process.exit(1); }
 dur < 8 || dur > 30.5 ? note(`length ${dur.toFixed(1)} s (the target is 8 to 30 s)`) : ok(`length ${dur.toFixed(1)} s`);
 
 // every frame, tiny and grey: 108 x 192, one byte a pixel

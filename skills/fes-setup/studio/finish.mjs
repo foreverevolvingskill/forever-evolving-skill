@@ -7,6 +7,7 @@ import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {ffmpeg, toolProblem} from './ffmpeg.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const rel = (p) => path.relative(here, p).split(path.sep).join('/');
@@ -31,6 +32,8 @@ const sweep = (p) => { try { fs.rmSync(p, {recursive: true, force: true, maxRetr
 sweep(tmpRoot);
 const cli = path.join(here, 'node_modules', '@remotion', 'cli', 'remotion-cli.js');
 if (!fs.existsSync(cli)) fail('the video maker is not installed yet: run setup first');
+const broken = toolProblem(here); //                           known before the render, not two minutes after it
+if (broken) { fs.rmSync(work, {recursive: true, force: true}); fail(broken); }
 const render = (privateTemp) => {
   let env = process.env;
   if (privateTemp) { const tmp = path.join(tmpRoot, String(Date.now())); fs.mkdirSync(tmp, {recursive: true}); env = {...process.env, TEMP: tmp, TMP: tmp}; }
@@ -54,15 +57,9 @@ if (!r.ok) {
 const made = fs.statSync(raw).mtimeMs;
 if (made < fs.statSync(reelPath).mtimeMs - 1000 || made < started - 1000) { fs.rmSync(work, {recursive: true, force: true}); fail('the rendered video is older than reel.json, so it is not this reel. No video was saved.'); }
 
-const findFfmpeg = () => {
-  const dir = path.join(here, 'node_modules', '@remotion');
-  try { for (const d of fs.readdirSync(dir)) if (d.startsWith('compositor-')) for (const n of ['ffmpeg.exe', 'ffmpeg']) { const p = path.join(dir, d, n); if (fs.existsSync(p)) return p; } } catch { /* fall through */ }
-  return 'ffmpeg';
-};
-const FF = findFfmpeg();
-const hasAudio = /Stream #.*Audio/.test(String(spawnSync(FF, ['-hide_banner', '-i', raw]).stderr));
+const hasAudio = /Stream #.*Audio/.test(String(ffmpeg(here, ['-hide_banner', '-i', raw]).stderr));
 const lev = hasAudio
-  ? spawnSync(FF, ['-hide_banner', '-loglevel', 'error', '-y', '-i', raw, '-af', 'loudnorm=I=-14:TP=-1:LRA=11', '-ar', '48000', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', levelled])
+  ? ffmpeg(here, ['-hide_banner', '-loglevel', 'error', '-y', '-i', raw, '-af', 'loudnorm=I=-14:TP=-1:LRA=11', '-ar', '48000', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', levelled])
   : {status: 1};
 if (lev.status !== 0 || !fs.existsSync(levelled)) fs.copyFileSync(raw, levelled); //   no sound track, or levelling failed: go on with the render itself
 

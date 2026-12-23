@@ -39,7 +39,7 @@ if (!cfg?.base) {
   say(`${label()}.`);
   say(EDITION === 'premium'
     ? 'New versions arrive by email as a new zip for now. Upload it the same way you installed this one.'
-    : 'To update: /plugin update if you installed from GitHub, or download the new zip and upload it again.');
+    : 'To update: if you installed from GitHub, type /plugin, open the Installed tab, pick this skill and choose Update now. Otherwise download the new zip and upload it again.');
 } else if (/^https?:/.test(cfg.base)) {
   say(`${label()}. Online updates are not switched on yet, so nothing was downloaded.`);
 } else {
@@ -105,7 +105,7 @@ if (studio && fs.existsSync(path.join(studio, 'package.json'))) {
       if (r.status !== 0) note = ' One more step is needed: say "set up the forever evolving skill" to finish the install.';
     }
     const readyFile = path.join(studio, '.fes', 'ready.json');
-    if (!note && fs.existsSync(readyFile)) fs.writeFileSync(readyFile, JSON.stringify({version: next, at: new Date().toISOString().slice(0, 10)}) + '\n');
+    if (!note && fs.existsSync(readyFile)) fs.writeFileSync(readyFile, JSON.stringify({...readJson(readyFile), version: next, at: new Date().toISOString().slice(0, 10)}) + '\n');
     say(`Your studio: ${now} -> ${next}. Your own beats, reels and settings were not touched.${note}`);
   }
 }

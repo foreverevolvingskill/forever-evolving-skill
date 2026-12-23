@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 1.2.1
+- On a Mac, the sound tool now starts from its own folder with its own libraries, the way the video engine starts it.
+- If the sound tool cannot start, the message says so, instead of blaming your video or your recording.
+- A studio folder copied from a PC to a Mac (or back) is noticed, and setup installs the right video engine. Your reels and settings stay.
+- If your computer needs the software graphics path, setup remembers it for every reel.
+- Clearer install guide: which Node.js file to take, restarting Claude after it, and the real size of the studio (about 860 MB).
+- `/update-skill` names the right button: `/plugin`, **Installed**, **Update now**.
+
 ## 1.2.0
 - Ready scenes that show your own thing. Say "we got 38 new clients", "it was 40, now it's 25" or "sales went from 3 to 9".
 - `CountUp`: a number that counts up to its value and lands, written the way you say it (38%, €1,200, 4.9).

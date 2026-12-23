@@ -160,7 +160,7 @@ Show `handbooks/beginner.md` (next to this file; it is three lines), then ask "W
 
 ## The look
 
-Glowing lines on black, one object per beat, in white or in ONE colour they choose. If they name a colour at any time, use it from then on (`node fes.mjs setup --color <name or #hex>` saves it). Fonts, tone, a full brand, the solid 3D and flat 2D looks and the AI voice belong to premium; do not offer them.
+Glowing lines on black, one object per beat, in white or in ONE colour they choose. If they name a colour at any time, use it from then on (`node fes.mjs setup --color "<name or #hex>"` saves it). Fonts, tone, a full brand, the solid 3D and flat 2D looks and the AI voice belong to premium; do not offer them.
 
 ## The premium line (once, ever)
 
