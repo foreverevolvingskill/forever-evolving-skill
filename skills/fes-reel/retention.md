@@ -6,7 +6,7 @@ Tags: STRONG = a platform said it or peer-reviewed work shows it. MODERATE = sev
 |---|---|---|---|
 | 1 | Before building, name who a viewer would send this to, and why. If there is no answer, change the idea | One line in your plan | STRONG |
 | 2 | It must make sense with the sound off: every claim is on screen as words | Read the sheet without the voice | STRONG |
-| 3 | Each reel differs from the last one in objects, order and opening | `node history.mjs last` | STRONG |
+| 3 | Each reel differs from the last one in objects, order and opening | the "last reels" lines of `node fes.mjs plan` | STRONG |
 | 4 | Keep the look clearly stylised. Never make something that could pass as real footage | Look at the sheet | STRONG |
 | 5 | Judge a kind of reel on five or more, never on one | Results log | STRONG |
 | 6 | Frame 0 shows the subject and it is already moving | First frame is not empty | STRONG that the first 3 seconds decide; WEAK on the fix |
@@ -23,4 +23,4 @@ Nothing reliable exists yet on cut speed, word-by-word caption highlights, trend
 
 ## The variation guard
 
-`node history.mjs last` (inside `fes-studio`) prints the last five reels: what each opened with and its objects in order. A new reel must not open with the same object, reuse the same order, or start with the same kind of caption. `node history.mjs add` records a finished reel.
+`node fes.mjs plan` (inside `fes-studio`) prints the last five reels: what each opened with, its objects in order and its music. A new reel must not open with the same object, reuse the same order, or start with the same kind of caption. `node fes.mjs make` records every finished reel by itself.

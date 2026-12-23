@@ -4,71 +4,57 @@
 
 **Talk. Get a reel.**
 
-You say one idea. The skill shows you a numbered frame for every scene. You tell those frames as a story, by voice or by typing. It renders a vertical reel in a glowing wireframe look, on your own computer.
+You say one idea. The skill shows you a numbered frame for every scene. You say what to change, or just "love it". It makes a vertical reel in glowing lines, on your own computer.
 
-<img src="docs/sketchboard.png" alt="A real preview from the skill: five numbered frames for a burger place reel, in orange glowing lines" width="360">
+<img src="docs/sketchboard.png" alt="A real preview from the skill: six numbered frames in glowing blue lines" width="360">
 
-*A real preview the skill made for "a reel about my burger place".*
+*A real preview the skill made.*
 
-It runs inside Claude Code, and it is written as plain skill folders so other AI coding agents can read it too.
-
-## Install (10 to 15 minutes the first time)
+## Install (about 10 minutes, once)
 
 1. Open the Claude desktop app. Go to **Plugins**, **Add**, **Upload plugin** and choose the zip.
-2. Open Claude Code in a new empty folder.
-3. Say: `set up the forever evolving skill`
+2. Start a Claude Code session in the folder where you want your videos.
+3. Say: **set up the forever evolving skill**
 
-On GitHub it is one line instead: `/plugin install foreverevolvingskill/forever-evolving-skill`.
+You need a paid Claude plan and Node.js (the LTS version from nodejs.org). Setup tells you if anything is missing. The studio takes about 500 MB in that folder, so always open the same folder.
 
-You need a paid Claude plan and Node.js 18 or newer (nodejs.org). On Windows, Git for Windows (git-scm.com) is recommended. Setup tells you if anything is missing. Most of the time is one download that happens only once.
+Once this repository is public on GitHub, one line in Claude Code installs it instead of the zip:
+
+`/plugin install forever-evolving-skill --marketplace foreverevolvingskill/forever-evolving-skill`
 
 ## Make a reel
 
-Say something like:
+Say: **make a reel about why the first week of a habit is the hardest**
 
-> make a reel about why the first week of a habit is the hardest
+You get one picture with a numbered frame for every scene. Tap **Love it** or say what to change. About two minutes later the video is in `fes-studio/out/`, named after your idea and the date. Older videos are never overwritten.
 
-1. It plans 4 to 6 beats, one object each.
-2. It shows you one image with a numbered frame for every scene.
-3. You tell the frames as a story, by voice or by typing.
-4. It renders `fes-studio/out/reel.mp4`.
+## What you get
 
-Every step is one short line, a picture and three buttons. Click one, or just talk. A progress bar with a real timer shows where it is.
+- Glowing-line reels in white or a colour you pick.
+- Over 7,000 ready icons that draw themselves on, 32 small 3D props, six animated beats.
+- Piano music and sound effects, built in.
+- Captions, or your own recording as the voice.
+- No watermark.
+
+**Premium** adds your brand: your fonts and tone, solid 3D and flat 2D looks, an optional AI voice, and new versions first.
 
 ## Update
 
-Type `/update-skill`. It pulls the newest version and refreshes the kit. Your own beats and reels are never touched.
-
-## What is inside
-
-| Skill | What it does |
-|---|---|
-| `fes-setup` | installs the studio once |
-| `fes-reel` | idea, numbered frames, your story, finished reel |
-| `fes-principles` | the 12 animation principles as one-object beats, six built in |
-
-## Free and premium
-
-**Free** is this: glowing-line reels in white or a colour you pick, over 7,000 ready objects and 3D props, piano music and sound effects, the sketchboard, your own voice or captions. It works fully and it is yours to keep.
-
-**Premium** makes every reel in your brand: your fonts and tone, the solid 3D and flat 2D looks, and updates that come from real results.
-
-No watermark. Tag **@foreverevolvingskill** on Instagram and your reel can be reposted on the showcase.
+Type `/update-skill`. It shows your version and how to get a newer one: `/plugin update` if you installed from GitHub, or the new zip.
 
 ## Privacy
 
-Everything runs on your computer. This edition sends nothing anywhere: no analytics, no stories, no voice.
+Your reels are made on your computer and nothing is uploaded: no story, no video, no analytics. The internet is used once, for the install (it downloads the video engine and a small browser).
 
 ## Licence
 
 Free to use, including for your business. You may not sell or repackage the skill itself. See `LICENSE.md`.
 
-## Other licences you should know about
-
 - Remotion, the video engine, is free for individuals and for companies of up to three people. Larger companies need their own licence: remotion.dev/license
-- Four piano tracks and about 60 small 3D props ship with the skill; all are free to reuse with no credit (see `THIRD_PARTY.md`). The five sound effects are made by code on your computer.
-- The object library uses Lucide (ISC) and Tabler (MIT) icons, and captions use the Inter font (Open Font License); see `THIRD_PARTY.md`.
-- Reels made with AI tools may need an AI label on some platforms. Check the rules of the platform you post on.
+- Music, 3D props, icons and the caption font are free to reuse; see `THIRD_PARTY.md`.
+- Reels made with AI tools may need an AI label on some platforms.
+
+Tag **@foreverevolvingskill** on Instagram and your reel can be reposted on the showcase.
 
 ---
 

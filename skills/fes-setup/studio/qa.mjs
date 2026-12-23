@@ -1,5 +1,5 @@
 // Forever Evolving Skill: the automatic check every reel gets before the user sees it.
-//   node qa.mjs [out/reel.mp4]
+//   node qa.mjs <video file>          (`node fes.mjs make` runs this for you on every new reel)
 // Checks: length, an empty first frame, blank frames, anything frozen for 2 s or more, whether sound is present and how loud,
 // and (on a black background) whether the picture stays inside the platform safe box. One line per check, then a verdict.
 // It reads the video with the small ffmpeg that Remotion installs, so nothing extra is needed.
@@ -9,8 +9,9 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const file = path.resolve(here, process.argv[2] || 'out/reel.mp4');
-if (!fs.existsSync(file)) { console.log(`[fix] no video at ${file}`); process.exit(1); }
+if (!process.argv[2]) { console.log('[fix] say which video to check: node qa.mjs <video file>'); process.exit(1); }
+const file = path.resolve(here, process.argv[2]);
+if (!fs.existsSync(file)) { console.log(`[fix] there is no video at ${process.argv[2]}`); process.exit(1); }
 const findFfmpeg = () => {
   const dir = path.join(here, 'node_modules', '@remotion');
   try { for (const d of fs.readdirSync(dir)) if (d.startsWith('compositor-')) for (const n of ['ffmpeg.exe', 'ffmpeg']) { const p = path.join(dir, d, n); if (fs.existsSync(p)) return p; } } catch { /* fall through */ }
@@ -50,9 +51,9 @@ for (let f = 1; f < n; f++) {
 }
 worst >= fps * 2 ? fix(`nothing moves for ${(worst / fps).toFixed(1)} s from ${sec(worstAt)} s`) : ok('nothing sits still for 2 s');
 
-// safe box: only meaningful when the corners are black (the glowing-line look)
-let cornersDark = true; for (const f of [0, Math.floor(n / 2), n - 1]) for (const [x, y] of [[1, 1], [W - 2, 1], [1, H - 2], [W - 2, H - 2]]) if (at(f, x, y) > 30) cornersDark = false;
-if (!cornersDark) note('safe box not checked (this look has a lit background); look at the preview sheet instead');
+// safe box: measured against a dark background (black in the line looks, deep navy in the solid look)
+let cornersDark = true; for (const f of [0, Math.floor(n / 2), n - 1]) for (const [x, y] of [[1, 1], [W - 2, 1], [1, H - 2], [W - 2, H - 2]]) if (at(f, x, y) > 60) cornersDark = false;
+if (!cornersDark) note('safe box not checked (the background is not dark); look at the sketchboard instead');
 else {
   // skip the first frames of each beat: objects cross the edges on purpose while they scroll in and out
   const moving = new Set();

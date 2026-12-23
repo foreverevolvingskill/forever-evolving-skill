@@ -1,12 +1,13 @@
 {
   "name": "fes-studio",
-  "version": "1.5.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "frames": "node frames.mjs",
-    "render": "remotion render src/index.ts Reel"
+    "setup": "node fes.mjs setup",
+    "sheet": "node fes.mjs sheet",
+    "make": "node fes.mjs make",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@iconify-json/tabler": "1.2.54",

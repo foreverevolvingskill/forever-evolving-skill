@@ -1,39 +1,30 @@
-# Your handbook: developer to developer
-
-Everything the other handbooks say about prompts applies (sting first, one object per beat, a turn at the end). This page is what is underneath.
-
-## Prompts that work, and why
-
-| Strong | Weak | Why |
-|---|---|---|
-| "Reel: how a mutex works. Beats: two hands, one key, a queue. Use my own beat for the key." | "Reel about concurrency." | You named the objects, so nothing is guessed and no tokens go on planning. |
-| "Same reel, beats 50 frames each." | "Make it faster somehow." | Props are the interface. Say the prop. |
-| "Add a beat `Gear`: two meshed rings, the small one leads. Principle: secondary action." | "Add some gears." | A beat is a pure function of the frame. Give it the motion and the principle. |
+# Developer to developer
 
 ## How it is built
 
 - `fes-studio/` is a Remotion project. One composition, `Reel`, driven by `reel.json`.
-- `reel.json`: `{"beats": [{"obj", "cap", "sub?", "frames?", "yaw?"}], "audio?"}`. 30 fps, default 66 frames a beat.
+- `reel.json`: `{"title", "kind", "beats": [{"obj", "cap", "hi?", "sub?", "frames?", "yaw?", "sfx?", "sfxAt?"}], "color?", "music?", "sound?", "audio?"}`. 30 fps, default 66 frames a beat. What you leave out is filled in from `profile.json`.
 - `src/kit/` belongs to the skill and is replaced by `/update-skill`. `src/my/` is yours and is never touched.
-- A beat is `React.FC<{f: number}>` returning lines from the kit: `Ln`, `BoxW`, `BallW`, `FloorDisc`, `ShadowRing`, plus `tween`, `wobble` and the easing presets `E`. Register it in `src/my/index.ts`.
-- `profile.json` holds level and topics. Edit it or just say what you want.
+- A beat is `React.FC<{f: number}>`, a pure function of the frame, returning parts from the kit: `Ln`, `BoxW`, `BallW`, `FloorDisc`, `ShadowRing`, plus `tween`, `wobble` and the easing presets `E`. Register it in `src/my/index.ts`.
+- Finished videos land in `fes-studio/out/` as `<title>-<date>-<n>.mp4`, each with its `reel.json` next to it. Nothing there is overwritten.
 
-## Commands
+## Commands (inside `fes-studio`)
 
-| Do | Command (inside `fes-studio`) |
+| Do | Command |
 |---|---|
-| Preview sheet, 4 frames in one image | `node frames.mjs [reel.json] [count] [scale]` |
-| Render | `npx remotion render src/index.ts Reel out/reel.mp4 --props=reel.json` |
-| Type check | `npx tsc --noEmit` |
-| What is installed | `node check.mjs` |
-| Progress line with real timer | `node fes.mjs start 5`, `step <n> <label>`, `done` |
+| Start a reel: settings, last reels, objects for each word | `node fes.mjs plan <word> <word> ...` |
+| Check `reel.json` and draw the sketchboard | `node fes.mjs sheet` |
+| Render, level, check and save the video | `node fes.mjs make` |
+| Put a recording under the reel | `node fes.mjs voice "<audio file>"` |
+| Version and what is set up | `node fes.mjs status` |
+| Type check your own beats | `npx tsc --noEmit` |
 
-## Token-cheap habits
+## Prompts that work
 
-- Look at the sheet, not at four separate stills. One image.
-- Name library beats instead of asking for new ones when one fits.
-- Keep motion a pure function of `f`; then a still at any frame is a valid test.
+- "Reel: how a mutex works. Beats: two hands, one key, a queue. Use my own beat for the key." You named the objects, so nothing is guessed.
+- "Same reel, beats 50 frames each." Props are the interface. Say the prop.
+- "Add a beat `Gear`: two meshed rings, the small one leads. Principle: secondary action."
 
 ## Limits
 
-Lines only, no fills or textures. Keep objects within about 5.6 units wide. Things that fall land at y = 0. Remotion is free for individuals and companies of up to three people; larger companies need their own licence. Other agents can run all of this: the steps are plain commands.
+Keep objects within about 5.6 units wide and 4.5 high. Things that fall land at y = 0. Remotion is free for individuals and companies of up to three people; larger companies need their own licence.

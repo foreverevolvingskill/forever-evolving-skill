@@ -258,7 +258,7 @@
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
   "credit": "none required",
-  "lines": true
+  "lines": false
  },
  {
   "name": "fridge",
@@ -698,7 +698,7 @@
   "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
   "licence": "CC0-1.0",
   "credit": "none required",
-  "lines": true
+  "lines": false
  },
  {
   "name": "tall-building",
@@ -747,7 +747,7 @@
   "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
   "licence": "CC0-1.0",
   "credit": "none required",
-  "lines": true
+  "lines": false
  },
  {
   "name": "taxi",

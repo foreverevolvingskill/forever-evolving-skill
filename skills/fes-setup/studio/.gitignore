@@ -4,3 +4,8 @@ out/
 *.mp4
 *.mov
 .env
+elevenlabs-key.txt
+profile.json
+brand.json
+consent.json
+package-lock.json

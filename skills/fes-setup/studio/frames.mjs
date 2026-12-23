@@ -1,6 +1,7 @@
-// Forever Evolving Skill: render the preview sheet (up to 4 frames in one image).
-//   node frames.mjs [reel.json] [scale=0.5]
-// Writes out/frames/sheet.png: one numbered image with a frame from every beat (up to six). The number on a frame is the beat number.
+// Forever Evolving Skill: render the sketchboard, one numbered image with a frame from every beat.
+//   node frames.mjs [reel.json] [scale=1]
+// Writes out/frames/sheet.png (1080 x 1920 at scale 1). The number on a frame is the beat number; up to six beats are shown.
+// `node fes.mjs sheet` runs this for you.
 import path from 'node:path';
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -8,7 +9,7 @@ import {bundle} from '@remotion/bundler';
 import {renderStill, selectComposition, openBrowser} from '@remotion/renderer';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const [propsArg = 'reel.json', scaleArg = '0.5'] = process.argv.slice(2);
+const [propsArg = 'reel.json', scaleArg = '1'] = process.argv.slice(2);
 const inputProps = JSON.parse(fs.readFileSync(path.resolve(here, propsArg), 'utf8'));
 const beats = inputProps.beats ?? [];
 if (!beats.length) { console.error('reel.json has no beats'); process.exit(2); }
@@ -36,6 +37,6 @@ const sheetProps = {imgs};
 const sheet = await selectComposition({serveUrl, id: 'Sheet', inputProps: sheetProps, puppeteerInstance: browser, logLevel: 'error', onBrowserLog: () => undefined});
 const output = path.join(outDir, 'sheet.png');
 await renderStill({serveUrl, composition: sheet, frame: 0, output, inputProps: sheetProps, scale: parseFloat(scaleArg), puppeteerInstance: browser, chromiumOptions, logLevel: 'error', onBrowserLog: () => undefined});
-console.log(output);
+console.log(path.relative(here, output).split(path.sep).join('/'));
 list.forEach((i) => console.log(`  ${i + 1}: ${beats[i].cap}`));
 await browser.close({silent: true});

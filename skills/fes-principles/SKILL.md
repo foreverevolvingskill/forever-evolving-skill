@@ -1,6 +1,6 @@
 ---
 name: fes-principles
-description: The 12 classic animation principles as glowing wireframe beats, with the object that proves each one. Use when choosing an object for a reel beat, when the user asks "which animation principle", "why does this look stiff", "make it feel alive", wants to learn or teach animation, or wants a reel that shows the principles themselves.
+description: The 12 classic animation principles as one-object beats, with the object that proves each one. Use when choosing an object for a reel beat, when the user asks "which animation principle", "why does this look stiff", "make it feel alive", wants to learn or teach animation, or wants a reel that shows the principles themselves.
 ---
 
 # Forever Evolving Skill: animation principles
@@ -22,7 +22,7 @@ Before writing or changing any motion, read `craft.md` (next to this file): the 
 
 ## The object library
 
-Over 7,000 line icons are ready as objects: `node objects.mjs find <word>` inside `fes-studio`, then use the name exactly as listed (`"obj": "icon:scissors"`, `"obj": "icon:tabler/razor"`). An icon draws itself on, arrives with a small overshoot and breathes during the hold. Use icons for things and the animated beats above for actions.
+Over 7,000 icons are ready as objects. `node fes.mjs plan <word> <word> ...` inside `fes-studio` lists the ones that fit each word; use a name exactly as listed (`"obj": "icon:scissors"`, `"obj": "icon:tabler/razor"`). An icon draws itself on, arrives with a small overshoot and breathes during the hold. There are also ready 3D props (`"obj": "model:couch"`), small real models that land and turn slowly. Use an icon when the idea is a thing or a symbol, a 3D prop when one fits, and the animated beats above for actions (a hit, a throw, a fall).
 
 ## Not built yet (write them in `src/my/` when a reel needs one)
 
@@ -48,9 +48,9 @@ A principle is also a meaning. Pick the object by what the beat has to say:
 | a journey, a trajectory, growth | `Arc` |
 | heavy against light, two outcomes | `Timing` |
 
-## Look rules
+## Look rules (glowing lines)
 
-- Pure black, white glowing lines, no other colour in the scene. Gold is the brand colour and appears only on the preview sheet and the progress bar.
+- Black background, glowing lines in white or in the one colour the user chose. Gold appears on the sketchboard and the progress bar.
 - The camera sits above and in front, so the floor rings read as 3D. A slow turn per beat gives depth.
-- Each beat slides out through the top and the next slides in from below. No hard cuts.
+- At a change of beat the old object and the new one scroll up together like a strip of film, always the same distance apart, so they never cross. No hard cuts.
 - Objects that touch must rest on each other. Nothing passes through anything, and every exit needs a cause.

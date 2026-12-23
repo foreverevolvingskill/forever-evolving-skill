@@ -1,12 +1,13 @@
-// Forever Evolving Skill: the object library. Over 7,000 line icons that draw themselves on as glowing lines:
-// Lucide (ISC licence) as "icon:scissors" and Tabler outline (MIT licence) as "icon:tabler/razor".
+// Forever Evolving Skill: the object library. Over 7,000 icons that draw themselves on: as glowing lines in the line looks,
+// and as thick lit 3D tubes in your colour in the solid look. Lucide (ISC licence) as "icon:scissors" and Tabler outline
+// (MIT licence) as "icon:tabler/razor".
 // Find names with: node objects.mjs find <word>
 // Owned by the skill and replaced by /update-skill.
-import React, {useMemo} from 'react';
+import React, {useContext, useMemo} from 'react';
 import nodes from 'lucide-static/icon-nodes.json';
 import tabler from '@iconify-json/tabler/icons.json';
 import {svgPathProperties} from 'svg-path-properties';
-import {FloorDisc, Ln, ShadowRing, tween, type V3} from './WireKit';
+import {FloorDisc, Ln, LookCtx, ShadowRing, Tube, tween, type V3} from './WireKit';
 
 type Node = [string, Record<string, string>];
 const LUCIDE = nodes as unknown as Record<string, Node[]>;
@@ -96,6 +97,7 @@ export const IconObj: React.FC<{name: string; f: number; first?: boolean}> = ({n
   const settle = f < t0 ? 1 : 1 + (first ? 0.14 : 0.06) * Math.exp(-0.28 * (f - t0)) * Math.cos(0.55 * (f - t0)); // overshoot, then settle
   const breathe = 1 + 0.015 * Math.sin((f / 66) * Math.PI * 2); //  secondary action during the hold
   const sway = (3 * Math.PI) / 180 * Math.sin((f / 80) * Math.PI * 2);
+  const {solid} = useContext(LookCtx);
   let used = 0;
   return (
     <>
@@ -106,6 +108,8 @@ export const IconObj: React.FC<{name: string; f: number; first?: boolean}> = ({n
           const start = used; used += lens[i];
           const left = drawn - start;
           if (left <= 0) return null;
+          // the solid look: every stroke is a thick tube in the brand colour, lit like the 3D props
+          if (solid) return <Tube key={i} pts={pts} r={0.15} drawn={Math.min(1, left / (lens[i] || 1))} />;
           if (left >= lens[i]) return <Ln key={i} pts={pts} w={4.2} />;
           const keep = Math.max(2, Math.ceil((left / lens[i]) * pts.length));
           return <Ln key={i} pts={pts.slice(0, keep)} w={4.2} />;

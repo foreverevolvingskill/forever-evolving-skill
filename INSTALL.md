@@ -1,23 +1,24 @@
 # Install
 
-## The click way (no terminal)
+1. Open the Claude desktop app. You need a paid Claude plan.
+2. Go to **Plugins**, then **Add**, then **Upload plugin**, and choose this zip file.
+3. Start a Claude Code session in the folder where you want your videos, and say: **set up the forever evolving skill**.
 
-1. Open the Claude desktop app (or claude.ai). You need a paid Claude plan.
-2. Go to **Plugins**, then **Add**, then **Upload plugin**.
-3. Choose this zip file.
-4. Open Claude Code in a new empty folder and say: **set up the forever evolving skill**.
+## From GitHub
 
-## The one-line way (Claude Code)
+Once this repository is public on GitHub, one line in Claude Code installs it, with no zip:
 
-If this skill is on GitHub: `/plugin install foreverevolvingskill/forever-evolving-skill`, then say **set up the forever evolving skill**.
+`/plugin install forever-evolving-skill --marketplace foreverevolvingskill/forever-evolving-skill`
+
+Then say **set up the forever evolving skill**. Until the repository is public, use the zip.
 
 ## What you need
 
 - A paid Claude plan with Claude Code.
-- Node.js 18 or newer from nodejs.org. Setup checks this for you and tells you if it is missing.
-- On Windows, Git for Windows (git-scm.com) is recommended.
+- Node.js, the LTS version from nodejs.org. Setup checks this for you.
+- About 500 MB of free space, and an internet connection for the one-time install.
 
-Setup installs everything else inside one folder in your project, and tells you what is ready and what is optional.
+Setup installs everything else inside one folder, `fes-studio`, in the folder you opened. Always open that same folder to make reels.
 
 ## For an AI agent doing the install from an unzipped folder
 

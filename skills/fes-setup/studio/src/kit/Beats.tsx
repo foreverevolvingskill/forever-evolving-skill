@@ -1,5 +1,5 @@
-// Forever Evolving Skill (free): the beat library. One glowing wireframe object per beat, each proving one animation principle.
-// A beat is a React component that gets the local frame `f` (30 fps) and returns lines only. Designed for about 66 frames (2.2 s).
+// Forever Evolving Skill: the beat library. One object per beat, each proving one animation principle.
+// A beat is a React component that gets the local frame `f` (30 fps) and returns parts from the kit. Designed for about 66 frames (2.2 s).
 // This file is owned by the skill and is replaced by /update-skill. Put your own beats in src/my/.
 import React from 'react';
 import {BallW, BoxW, Cap, E, FloorDisc, Ln, ShadowRing, WireStage, circlePts, slideY, tween, wobble, type V3} from './WireKit';
@@ -36,15 +36,17 @@ const Hammer: React.FC<{f: number}> = ({f}) => {
   return (
     <>
       <FloorDisc />
-      <group position={[0, jolt, 0]}>
-        <BoxW size={[2.7, 0.36, 1.2]} pos={[0.2, -0.38, 0]} />
-        <BoxW size={[0.09, 0.3, 0.09]} pos={[0.7, -0.2 - nailSink, 0]} />
-        <BoxW size={[0.3, 0.05, 0.3]} pos={[0.7, -0.03 - nailSink, 0]} />
-      </group>
-      <group position={[pivot[0], pivot[1] + jolt * 0.4, 0]} rotation={[0, 0, deg(th)]}>
-        <BoxW size={[L, 0.14, 0.14]} pos={[L / 2, 0, 0]} />
-        <BoxW size={[0.42, 0.8, 0.5]} pos={[L, 0, 0]} />
-        <BallW r={0.11} pos={[0, 0, 0]} />
+      <group position={[0, 0.56, 0]}>{/* lifted so the board rests on the floor instead of sinking into it */}
+        <group position={[0, jolt, 0]}>
+          <BoxW size={[2.7, 0.36, 1.2]} pos={[0.2, -0.38, 0]} />
+          <BoxW size={[0.09, 0.3, 0.09]} pos={[0.7, -0.2 - nailSink, 0]} />
+          <BoxW size={[0.3, 0.05, 0.3]} pos={[0.7, -0.03 - nailSink, 0]} />
+        </group>
+        <group position={[pivot[0], pivot[1] + jolt * 0.4, 0]} rotation={[0, 0, deg(th)]}>
+          <BoxW size={[L, 0.14, 0.14]} pos={[L / 2, 0, 0]} />
+          <BoxW size={[0.42, 0.8, 0.5]} pos={[L, 0, 0]} />
+          <BallW r={0.11} pos={[0, 0, 0]} />
+        </group>
       </group>
     </>
   );

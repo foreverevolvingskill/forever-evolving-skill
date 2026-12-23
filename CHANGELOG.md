@@ -2,23 +2,13 @@
 
 Newest first.
 
-## 1.5.0
-- Bigger objects, so less of the frame is empty.
-- Only 3D props that read clearly as glowing outlines are offered, and icons come first.
-- One finishing step levels the sound, checks the reel and tells you where your video is.
-- Honest setup times.
-
-## 1.4.0
-- Pick a colour for your glowing lines.
-- Ready 3D props and four piano tracks.
-
-## 1.3.0
-- Over 7,000 ready objects.
-- Captions in Greek, Russian and other languages use a clean bundled font.
-
-## 1.2.0
-- Every reel is checked automatically before you see it.
-- The preview shows every scene, numbered.
-
 ## 1.0.0
-- First free edition: glowing-line reels, the numbered preview, buttons or talk.
+- First public release. (Test builds before it were numbered up to 1.5.0; none of them was published.)
+- Glowing-line reels in white or a colour you pick, over 7,000 ready icons, 3D props, piano music and sound effects.
+- Big captions that stay on screen to the last frame. Long words shrink to fit.
+- Clean scene changes: the old object leaves before the new one arrives.
+- Every finished video keeps its own name. Nothing is overwritten.
+- If a video fails to render, the skill tries again by itself and never shows you an old video as the new one.
+- Setup asks one question. A reel takes three steps.
+- "I have a recording" really puts your voice in the video.
+- Plurals work when looking for objects ("dumbbells", "cars", "glasses").

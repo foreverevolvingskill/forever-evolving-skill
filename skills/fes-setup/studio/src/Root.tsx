@@ -4,7 +4,7 @@ import {Reel, reelFrames, type ReelProps} from './kit/Reel';
 import {Sheet} from './kit/Sheet';
 
 // Free edition: the glowing-line look, in white or one colour the user picks.
-const FreeReel: React.FC<ReelProps> = (p) => <Reel {...p} font={undefined} style="wire" look="3d" />;
+const FreeReel: React.FC<ReelProps> = (p) => <Reel {...p} font={undefined} color2={undefined} style="wire" look="3d" />;
 
 const sample: ReelProps = {
   beats: [

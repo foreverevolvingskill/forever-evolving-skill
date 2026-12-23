@@ -1,43 +1,131 @@
 // Forever Evolving Skill: find a ready object instead of drawing one.
-//   node objects.mjs find <word> [word...]     list matching objects (built-in beats, 3D props, then icons by name and tag)
-//   node objects.mjs count                     how many objects are available
+//   node objects.mjs find <word> [word...] [--look solid|lines]   list matching objects (built-in beats, 3D props, icons by name and tag)
+//   node objects.mjs count                                        how many objects are available
+// `node fes.mjs plan <word> <word> ...` runs this for every word at once; that is the command the skill uses.
 // Icons come from Lucide (ISC licence) and Tabler outline (MIT licence). Use one in reel.json as {"obj": "icon:<name>"} exactly as listed.
 import fs from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const lib = path.join(here, 'node_modules', 'lucide-static');
-let tags = {};
-try { tags = JSON.parse(fs.readFileSync(path.join(lib, 'tags.json'), 'utf8')); } catch { console.log('The object library is not installed yet. Run setup first.'); process.exit(1); }
-let tabler = [];
-try { tabler = Object.keys(JSON.parse(fs.readFileSync(path.join(here, 'node_modules', '@iconify-json', 'tabler', 'icons.json'), 'utf8')).icons).filter((n) => !n.startsWith('brand-') && !n.includes('filled')); } catch { /* second icon set not installed: search the first only */ }
-// which look is in use: in the line look only props that read as outlines are offered, and icons are listed first
-let solid = false;
-try { solid = (JSON.parse(fs.readFileSync(path.join(here, 'reel.json'), 'utf8')).style ?? JSON.parse(fs.readFileSync(path.join(here, 'profile.json'), 'utf8')).style) === 'solid'; } catch { try { solid = JSON.parse(fs.readFileSync(path.join(here, 'profile.json'), 'utf8')).style === 'solid'; } catch { /* line look */ } }
-let models = [];
-try { models = JSON.parse(fs.readFileSync(path.join(here, 'public', 'models', 'manifest.json'), 'utf8')); } catch { /* no 3D props in this copy */ }
-const BUILT_IN = {Bounce: 'ball bounce weight impact pressure', Hammer: 'hammer hit strike build anticipation', Track: 'slow fast ease speed effort', Pole: 'spring late consequence follow', Arc: 'throw journey growth trajectory', Timing: 'heavy light box balloon compare'};
-const [cmd, ...words] = process.argv.slice(2);
-if (cmd === 'count') { console.log(`${Object.keys(tags).length + tabler.length} icons + ${models.length} 3D props + ${Object.keys(BUILT_IN).length} built-in beats`); process.exit(0); }
-if (cmd !== 'find' || !words.length) { console.error('usage: node objects.mjs find <word> [word...] | count'); process.exit(2); }
-let q = words.map((w) => w.toLowerCase());
-// whole words only: "bread" must not match "breadth". A plural or a longer form (shop / shopping) counts for less.
+const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
+
+export const BUILT_IN = {Bounce: 'ball bounce weight impact pressure', Hammer: 'hammer hit strike build anticipation', Track: 'slow fast ease speed effort', Pole: 'spring late consequence follow', Arc: 'throw journey growth trajectory', Timing: 'heavy light box balloon compare'};
+// whole words only: "bread" must not match "breadth". A longer form of the word (shop / shopping) counts for less.
 const ENDINGS = ['s', 'es', 'ing', 'ed', 'er', 'ers', 'y'];
-// everyday words the icon set does not use, pointed at the nearest honest objects
-const RELATED = {bread: ['croissant', 'wheat', 'sandwich'], bakery: ['croissant', 'wheat', 'cake'], loaf: ['croissant', 'wheat'], oven: ['flame', 'microwave', 'cooking'], barber: ['scissors', 'armchair'], barbershop: ['scissors', 'armchair', 'store'], haircut: ['scissors'], gym: ['dumbbell'], workout: ['dumbbell', 'activity'], restaurant: ['utensils', 'chef'], cafe: ['coffee', 'cup'], money: ['coins', 'wallet', 'banknote'], price: ['tag', 'coins'], customer: ['user', 'users'], people: ['users'], person: ['user'], idea: ['lightbulb'], time: ['clock', 'hourglass'], morning: ['sunrise'], night: ['moon'], fast: ['zap', 'rocket'], grow: ['sprout', 'trending'], growth: ['sprout', 'trending'], house: ['house'], home: ['house'], car: ['car'], phone: ['smartphone'], doctor: ['stethoscope'], teeth: ['smile'], dog: ['dog'], pizza: ['pizza'], beer: ['beer'], wine: ['wine'], flower: ['flower'], plumber: ['wrench', 'droplet'], electrician: ['zap', 'plug'], lawyer: ['scale', 'gavel'], photo: ['camera'], music: ['music'], book: ['book'], school: ['school', 'graduation']};
-const wordsOf = (name, list) => [...name.split('-'), ...list.flatMap((t) => t.toLowerCase().split(/[^a-z0-9]+/))].filter(Boolean);
-const score = (name, list) => {
-  const ws = wordsOf(name, list), parts = name.split('-');
-  return q.reduce((s, w) => s + (name === w ? 6 : parts.includes(w) ? 4 : ws.includes(w) ? 2 : ws.some((x) => ENDINGS.some((e) => x === w + e)) ? 1 : 0), 0);
+// everyday words the icon sets do not use, pointed at the nearest honest objects
+export const RELATED = {
+  bread: ['croissant', 'wheat', 'sandwich'], bakery: ['croissant', 'wheat', 'cake'], baker: ['croissant', 'wheat'], loaf: ['croissant', 'wheat'], oven: ['flame', 'microwave', 'cooking-pot'],
+  barber: ['scissors', 'armchair'], barbershop: ['scissors', 'armchair', 'store'], haircut: ['scissors'], salon: ['scissors', 'sparkles'], hairdresser: ['scissors'],
+  gym: ['dumbbell', 'barbell'], workout: ['dumbbell', 'activity'], lifting: ['dumbbell', 'barbell', 'weight'], fitness: ['dumbbell', 'activity'], kettlebell: ['dumbbell', 'weight'], trainer: ['dumbbell', 'whistle'],
+  restaurant: ['utensils', 'chef-hat'], cafe: ['coffee', 'cup-soda'], espresso: ['coffee'], barista: ['coffee'], latte: ['coffee'], takeaway: ['coffee', 'package'],
+  money: ['coins', 'wallet', 'banknote'], price: ['tag', 'coins'], sale: ['tag', 'percent'], discount: ['tag', 'percent'], accountant: ['calculator', 'coins'],
+  customer: ['user', 'users'], people: ['users'], person: ['user'], queue: ['users'], team: ['users'],
+  idea: ['lightbulb'], time: ['clock', 'hourglass'], morning: ['sunrise'], night: ['moon'], sleep: ['bed', 'moon'], fast: ['zap', 'rocket'],
+  grow: ['sprout', 'trending-up'], growth: ['sprout', 'trending-up'], win: ['trophy'], goal: ['target'], review: ['star'],
+  house: ['house'], home: ['house'], realtor: ['house', 'key'], estate: ['house', 'key'], hotel: ['bed', 'hotel'],
+  car: ['car'], taxi: ['car'], mechanic: ['wrench', 'car'], garage: ['wrench', 'car'], delivery: ['truck', 'package'], van: ['truck'],
+  phone: ['smartphone'], call: ['phone'], email: ['mail'], location: ['map-pin'],
+  doctor: ['stethoscope'], dentist: ['dental', 'toothbrush'], teeth: ['dental', 'toothbrush'], vet: ['paw-print', 'stethoscope'], pet: ['dog', 'cat', 'paw-print'], dog: ['dog'],
+  skincare: ['droplet', 'sparkles', 'bottle'], sunscreen: ['sun', 'droplet', 'umbrella'], cream: ['droplet', 'sparkles'], lotion: ['droplet', 'bottle'], spa: ['flower', 'droplet'], beauty: ['sparkles', 'flower'],
+  pizza: ['pizza'], beer: ['beer'], wine: ['wine'], flower: ['flower'], florist: ['flower'], butcher: ['beef', 'meat'],
+  plumber: ['wrench', 'droplet'], electrician: ['zap', 'plug'], cleaning: ['spray-can', 'brush'], cleaner: ['spray-can', 'brush'], lawyer: ['scale', 'gavel'],
+  photo: ['camera'], photographer: ['camera'], music: ['music'], book: ['book'], school: ['school', 'graduation-cap'], teacher: ['book', 'graduation-cap'], tutor: ['book', 'graduation-cap'], yoga: ['yoga', 'flower'],
+  shop: ['store'], water: ['droplet'], hot: ['flame'], cold: ['snowflake'], love: ['heart'],
 };
-// the first set has tags, the second only names; the same picture in both sets is listed once, from the first
-const rank = () => [...Object.entries(tags).map(([name, list]) => [name, score(name, list)]), ...tabler.filter((n) => !tags[n]).map((n) => [`tabler/${n}`, score(n, [])])]
-  .filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length).slice(0, 12);
-let hits = rank();
-if (!hits.length) { const more = q.flatMap((w) => RELATED[w] ?? []); if (more.length) { console.log(`Nothing is called "${q.join(' ')}". Nearest:`); q.splice(0, q.length, ...more); hits = rank(); } }
-for (const [name, words2] of Object.entries(BUILT_IN)) if (q.some((w) => words2.includes(w) || name.toLowerCase() === w)) console.log(`${name}  (built-in animated beat)`);
-if (solid) { for (const m of models.filter((m) => solid || m.lines !== false).map((m) => [m, score(m.name, m.tags)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).slice(0, 4)) console.log(`model:${m[0].name}  (3D prop: ${m[0].tags.slice(0, 3).join(', ')})`); }
-for (const [name] of hits) console.log(`icon:${name}${tags[name] ? `  (${tags[name].slice(0, 4).join(', ')})` : ''}`);
-if (!solid) { for (const m of models.filter((m) => solid || m.lines !== false).map((m) => [m, score(m.name, m.tags)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).slice(0, 4)) console.log(`model:${m[0].name}  (3D prop: ${m[0].tags.slice(0, 3).join(', ')})`); }
-if (!hits.length) console.log('No ready object for that word. Try a related one: what it is made of (bread -> wheat), where it is found (bread -> store), or its shape (loaf -> croissant, cake). If nothing honest fits, draw a simple one in src/my/.');
+
+/** the plain form of a word someone said: dumbbells -> dumbbell, glasses -> glass, bakeries -> bakery, lifting -> lift.
+ *  Only the QUESTION is shortened, and matching stays whole-word, so "bread" still cannot find "breadth". */
+export const plainForms = (w) => {
+  const out = new Set();
+  if (w.length < 4) return [];
+  if (w.endsWith('ies')) out.add(w.slice(0, -3) + 'y');
+  if (w.endsWith('es')) out.add(w.slice(0, -2));
+  if (w.endsWith('s') && !w.endsWith('ss')) out.add(w.slice(0, -1));
+  if (w.endsWith('ing') && w.length > 5) { const b = w.slice(0, -3); out.add(b); out.add(b + 'e'); if (b.length > 2 && b.at(-1) === b.at(-2)) out.add(b.slice(0, -1)); }
+  out.delete(w);
+  return [...out].filter((v) => v.length >= 3);
+};
+
+let lib = null;
+/** the three libraries, read once: icon names with tags, the second icon set, and the 3D props */
+export const library = () => {
+  if (lib) return lib;
+  const tags = readJson(path.join(here, 'node_modules', 'lucide-static', 'tags.json'));
+  if (!tags) return null;
+  const t = readJson(path.join(here, 'node_modules', '@iconify-json', 'tabler', 'icons.json'));
+  const tabler = t ? Object.keys(t.icons).filter((n) => !n.startsWith('brand-') && !n.includes('filled')) : [];
+  const models = readJson(path.join(here, 'public', 'models', 'manifest.json')) ?? [];
+  lib = {tags, tabler, tablerSet: new Set(tabler), models};
+  return lib;
+};
+
+/** is this `obj` value something the studio can draw? own beats in src/my/ start with a capital and are taken on trust */
+export const exists = (obj) => {
+  const L = library();
+  if (typeof obj !== 'string' || !obj) return false;
+  if (!L) return true;
+  if (obj.startsWith('icon:tabler/')) return L.tablerSet.has(obj.slice(12));
+  if (obj.startsWith('icon:')) return Boolean(L.tags[obj.slice(5)]);
+  if (obj.startsWith('model:')) return L.models.some((m) => m.name === obj.slice(6));
+  return /^[A-Z]/.test(obj);
+};
+
+/** which look the user has: solid shows 3D props first; the line looks show icons first and only props that read as outlines */
+export const lookInUse = () => (readJson(path.join(here, 'profile.json'))?.style === 'solid' ? 'solid' : 'lines');
+
+/** the lines to print for one search */
+export const find = (words, {look = lookInUse(), max = 12} = {}) => {
+  const L = library();
+  if (!L) return ['The object library is not installed yet. Run setup first.'];
+  const solid = look === 'solid';
+  const out = [];
+  let q = words.map((w) => w.toLowerCase()).filter(Boolean);
+  const wordsOf = (name, list) => [...name.split('-'), ...list.flatMap((t) => t.toLowerCase().split(/[^a-z0-9]+/))].filter(Boolean);
+  const one = (w, name, parts, ws) => (name === w ? 6 : parts.includes(w) ? 4 : ws.includes(w) ? 2 : ws.some((x) => ENDINGS.some((e) => x === w + e)) ? 1 : 0);
+  const score = (name, list, related = false) => {
+    const ws = wordsOf(name, list), parts = name.split('-');
+    // two words that are both in the name ("map pin" -> map-pin) beat a name that holds only one of them
+    const whole = q.length > 1 && q.every((w) => parts.includes(w) || plainForms(w).some((p) => parts.includes(p))) ? 3 : 0;
+    return whole + q.reduce((s, w) => {
+      // the word as said; if that finds nothing here, its plain form (a little lower)
+      let v = one(w, name, parts, ws);
+      if (!v) v = Math.max(0, ...plainForms(w).map((p) => one(p, name, parts, ws) * 0.6));
+      // an everyday word pointed at its nearest objects
+      const ri = related ? (RELATED[w] ?? []).indexOf(name) : -1; //   the first one listed is the closest
+      if (ri >= 0) v = Math.max(v, 5 - ri * 0.1);
+      return s + v;
+    }, 0);
+  };
+  // the first set has tags, the second only names; the same picture in both sets is listed once, from the first
+  const rank = (related) => [...Object.entries(L.tags).map(([name, list]) => [name, score(name, list, related)]), ...L.tabler.filter((n) => !L.tags[n]).map((n) => [`tabler/${n}`, score(n, [], related)])]
+    .filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length).slice(0, max);
+  const direct = rank(false);
+  const hits = rank(true);
+  if (!direct.length && hits.length) out.push(`Nothing is called "${q.join(' ')}". Nearest:`);
+  for (const [name, words2] of Object.entries(BUILT_IN)) if (q.some((w) => words2.split(' ').includes(w) || name.toLowerCase() === w)) out.push(`${name}  (built-in animated beat)`);
+  const props = L.models.filter((m) => solid || m.lines !== false).map((m) => [m, score(m.name, m.tags)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).slice(0, 4)
+    .map(([m]) => `model:${m.name}  (3D prop: ${m.tags.slice(0, 3).join(', ')})`);
+  const icons = hits.map(([name]) => `icon:${name}${L.tags[name] ? `  (${L.tags[name].slice(0, 4).join(', ')})` : ''}`);
+  out.push(...(solid ? [...props, ...icons] : [...icons, ...props]));
+  if (!hits.length && !props.length) out.push('No ready object for that word. Try a related one: what it is made of (bread -> wheat), where it is found (bread -> store), or its shape (loaf -> croissant, cake).');
+  return out;
+};
+
+/** how many objects can be used in the look in use */
+export const count = (look = lookInUse()) => {
+  const L = library();
+  if (!L) return 'The object library is not installed yet. Run setup first.';
+  const props = L.models.filter((m) => look === 'solid' || m.lines !== false).length;
+  return `${Object.keys(L.tags).length + L.tabler.length} icons + ${props} 3D props + ${Object.keys(BUILT_IN).length} built-in beats`;
+};
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+  const at = args.indexOf('--look');
+  const look = at >= 0 ? args.splice(at, 2)[1] : undefined;
+  const [cmd, ...words] = args;
+  if (cmd === 'count') console.log(count(look));
+  else if (cmd === 'find' && words.length) for (const l of find(words, look ? {look} : {})) console.log(l);
+  else { console.error('usage: node objects.mjs find <word> [word...] [--look solid|lines] | count'); process.exit(2); }
+}

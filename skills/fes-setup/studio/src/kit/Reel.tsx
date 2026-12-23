@@ -1,4 +1,4 @@
-// Forever Evolving Skill (free): one data-driven composition. A reel is a list of beats in reel.json; no code needed for library beats.
+// Forever Evolving Skill: one data-driven composition. A reel is a list of beats in reel.json; no code needed for library beats.
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Cap, WireStage, tween} from './WireKit';
@@ -11,17 +11,19 @@ import {ModelObj, hasModel} from './Models';
 
 /** hi: one word of the caption to show in the accent colour */
 export type Sfx = 'whoosh' | 'impact' | 'riser' | 'pop' | 'tap';
-/** sfx: one of the five kit sounds, played at frame sfxAt of the beat (default 0). Run `node sound.mjs` once to create them. */
-export type ReelBeat = {obj: string; cap: string; sub?: string; hi?: string; frames?: number; yaw?: number; sfx?: Sfx; sfxAt?: number};
-/** color: any CSS colour for the glowing lines (default ice white). look: '3d' (camera above, depth) or '2d' (flat, straight-on). */
-export type ReelProps = {beats: ReelBeat[]; audio?: string; audioVolume?: number; endCard?: boolean; color?: string; look?: '3d' | '2d'; font?: string; style?: 'wire' | 'solid'; sound?: boolean; sfxVolume?: number; music?: 'calm' | 'bright' | 'playful' | 'tender'; musicVolume?: number};
+/** sfx: one of the five kit sounds, played at frame sfxAt of the beat (default 0). say: the sentence an AI voice reads for this beat. */
+export type ReelBeat = {obj: string; cap: string; sub?: string; hi?: string; frames?: number; yaw?: number; sfx?: Sfx; sfxAt?: number; say?: string};
+/** color: any CSS colour for the lines or solid shapes (default ice white). color2: an optional second brand colour (the floor in the solid
+ *  look, the small line under the caption). look: '3d' (camera above, depth) or '2d' (flat, straight-on). title and kind are notes for the
+ *  studio scripts (the file name, the kind of reel) and are not drawn. */
+export type ReelProps = {beats: ReelBeat[]; audio?: string; audioVolume?: number; endCard?: boolean; color?: string; color2?: string; look?: '3d' | '2d'; font?: string; style?: 'wire' | 'solid'; sound?: boolean; sfxVolume?: number; music?: 'calm' | 'bright' | 'playful' | 'tender' | 'none' | false; musicVolume?: number; title?: string; kind?: string};
 export const DEFAULT_BEAT = 66;
 // endCard is off by default: reels carry no watermark. The first beat starts in place so frame 0 is never black.
 
 export const reelFrames = (p: ReelProps) =>
   p.beats.reduce((n, b) => n + (b.frames ?? DEFAULT_BEAT), 0) + (p.endCard ? END_CARD_FRAMES : 0);
 
-export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCard = false, color, look = '3d', font, style = 'wire', sound = false, sfxVolume = 0.85, music, musicVolume}) => {
+export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCard = false, color, color2, look = '3d', font, style = 'wire', sound = false, sfxVolume = 0.85, music, musicVolume}) => {
   const f = useCurrentFrame();
   const ff = fontFamily(font);
   const solid = style === 'solid';
@@ -45,7 +47,7 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   const sound_ = (
     <>
       {audio ? <Audio src={staticFile(audio)} volume={audioVolume} /> : null}
-      {music ? <Audio src={staticFile(`music/${music}.mp3`)} loop volume={(fr) => (musicVolume ?? (audio ? 0.16 : 0.32)) * Math.min(1, Math.max(0, (total - fr) / 24))} /> : null}
+      {music && music !== 'none' ? <Audio src={staticFile(`music/${music}.mp3`)} loop volume={(fr) => (musicVolume ?? (audio ? 0.16 : 0.32)) * Math.min(1, Math.max(0, (total - fr) / 24))} /> : null}
       {cues.map((c, i) => <Sequence key={i} from={c.from} layout="none"><Audio src={staticFile(`sfx/${c.name}.wav`)} volume={c.vol} /></Sequence>)}
     </>
   );
@@ -65,19 +67,21 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
     return e;
   };
   const entry = resolve(b, idx === 0);
-  // The change of beat overlaps: the old object leaves through the top while the new one rises from below,
-  // so no frame is ever empty and the motion carries across (a scroll, never a hard cut).
+  // The change of beat is one scroll, like a strip of film: the old object and the new one move up together, the same distance
+  // at the same speed, always SCROLL units apart. So they never touch or cross, and no frame is ever empty (never a hard cut).
+  const SCROLL = 8;
+  const slide = tween(lf, 0, TRANS, 0, SCROLL, 'slowInOut');
   const layers: {key: string; Obj: React.FC<{f: number}>; y: number; local: number; yaw: number}[] = [];
   if (idx > 0 && lf < TRANS) {
     const pb = beats[idx - 1], pe = resolve(pb, idx - 1 === 0), plen = pb.frames ?? DEFAULT_BEAT;
-    layers.push({key: `out${idx - 1}`, Obj: pe.Obj, y: tween(lf, 0, TRANS, 0, 7, 'slowIn'), local: plen + lf, yaw: (pb.yaw ?? pe.yaw) + (plen + lf) * 0.0025});
+    layers.push({key: `out${idx - 1}`, Obj: pe.Obj, y: slide, local: plen + lf, yaw: (pb.yaw ?? pe.yaw) + (plen + lf) * 0.0025});
   }
-  layers.push({key: `in${idx}`, Obj: entry.Obj, y: idx === 0 ? 0 : tween(lf, 0, TRANS, -7, 0, 'slowOut'), local: lf, yaw: (b.yaw ?? entry.yaw) + lf * 0.0025});
+  layers.push({key: `in${idx}`, Obj: entry.Obj, y: idx === 0 ? 0 : slide - SCROLL, local: lf, yaw: (b.yaw ?? entry.yaw) + lf * 0.0025});
   const flat = look === '2d';
   return (
     <AbsoluteFill style={{background: '#000'}}>
       {sound_}
-      <WireStage solid={solid} color={color} {...(flat ? {cam: [0, 1.7, 52] as [number, number, number], look: [0, 1.7, 0] as [number, number, number], fov: 11} : {})}>
+      <WireStage solid={solid} color={color} color2={color2} {...(flat ? {cam: [0, 1.7, 52] as [number, number, number], look: [0, 1.7, 0] as [number, number, number], fov: 11} : {})}>
         {layers.map((l) => (
           <group key={l.key} position={[0, l.y, 0]} rotation={[0, flat ? 0 : l.yaw, 0]}>
             <l.Obj f={l.local} />
@@ -85,7 +89,7 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
         ))}
       </WireStage>
       {color && !solid ? <AbsoluteFill style={{background: color, mixBlendMode: 'multiply'}} /> : null}
-      <Cap lf={lf} len={len} text={b.cap} sub={b.sub} font={ff} hi={b.hi} accent={color} first={idx === 0} />
+      <Cap lf={lf} len={len} text={b.cap} sub={b.sub} font={ff} hi={b.hi} accent={color} accent2={color2} first={idx === 0} last={idx === beats.length - 1 && !endCard} />
     </AbsoluteFill>
   );
 };
