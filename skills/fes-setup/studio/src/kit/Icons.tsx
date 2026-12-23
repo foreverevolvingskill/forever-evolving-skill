@@ -86,9 +86,24 @@ export const iconStrokes = (name: string): V3[][] => {
 
 const lengthOf = (pts: V3[]) => pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
 
+/** draw: the calm one, it draws itself on and breathes. fly: it also lifts off the floor, banks and turns.
+ *  beat: it also nods in time, twice a second, and the floor pulses with it. */
+export const ICON_MOVES = ['draw', 'fly', 'beat'] as const;
+export type IconMove = (typeof ICON_MOVES)[number];
+const FLIES = ['plane', 'rocket', 'send', 'bird', 'helicopter', 'drone', 'balloon', 'kite'];
+const BEATS_TIME = ['headphones', 'headset', 'music', 'drum', 'speaker', 'guitar', 'piano', 'radio', 'disc', 'metronome', 'heart'];
+/** the move an icon makes when the beat names none: things that fly, fly; things you hear, keep time; everything else draws */
+export const iconMove = (name: string, asked?: string): IconMove => {
+  const first = name.replace('tabler/', '').split('-')[0];
+  const m = asked ?? (FLIES.includes(first) ? 'fly' : BEATS_TIME.includes(first) ? 'beat' : 'draw');
+  if (m === 'none') return 'draw';
+  if (!(ICON_MOVES as readonly string[]).includes(m)) throw new Error(`No move called "${m}" for an icon. Use one of: ${ICON_MOVES.join(', ')}.`);
+  return m as IconMove;
+};
+
 /** an icon as a beat: it draws itself on (staging: one stroke at a time), arrives with a small overshoot, then breathes */
 /** first = the opening beat of a reel: the icon is whole at frame 0 and lands with a pop, so the first frame is never empty */
-export const IconObj: React.FC<{name: string; f: number; first?: boolean}> = ({name, f, first}) => {
+export const IconObj: React.FC<{name: string; f: number; first?: boolean; move?: IconMove}> = ({name, f, first, move = 'draw'}) => {
   const strokes = useMemo(() => iconStrokes(name), [name]);
   const lens = useMemo(() => strokes.map(lengthOf), [strokes]);
   const total = lens.reduce((a, b) => a + b, 0) || 1;
@@ -98,11 +113,19 @@ export const IconObj: React.FC<{name: string; f: number; first?: boolean}> = ({n
   const breathe = 1 + 0.015 * Math.sin((f / 66) * Math.PI * 2); //  secondary action during the hold
   const sway = (3 * Math.PI) / 180 * Math.sin((f / 80) * Math.PI * 2);
   const {solid} = useContext(LookCtx);
+  // the moves sit around the drawing, so they work in every look
+  const hit = move === 'beat' ? Math.exp(-0.28 * (f % 15)) * Math.cos(0.5 * (f % 15)) : 0; //   a nod on every half second
+  const lift = move === 'fly' ? tween(f, 30, 48, 0, 0.26) + 0.05 * Math.sin(f * 0.16) : 0;
+  const room = move === 'fly' ? 0.94 : 1; //                         a little smaller, so it has air to rise into
+  const yaw = move === 'fly' ? 0.58 * Math.sin((f - 20) * 0.048) : move === 'beat' ? 0.5 * Math.cos(f * 0.034) : 0; // swings, never edge-on
+  const bank = move === 'fly' ? 0.14 * Math.sin(f * 0.11) : move === 'beat' ? 0.09 * Math.sin((f / 30) * Math.PI * 2) : 0;
+  const pulse = move === 'fly' ? 0.6 * Math.sin(f * 0.15) : hit * 2;
   let used = 0;
   return (
     <>
-      <FloorDisc />
-      <ShadowRing height={0.2} r={0.9} />
+      <FloorDisc pulse={pulse} />
+      <ShadowRing height={0.2 + lift * 2} r={0.9} />
+      <group position={[0, lift, 0]} rotation={[0, yaw, bank]} scale={[(1 + 0.07 * hit) * room, (1 - 0.09 * hit) * room, room]}>
       <group scale={[settle * breathe, (1 / settle) * breathe, 1]} rotation={[0, 0, sway * 0.4]}>
         {strokes.map((pts, i) => {
           const start = used; used += lens[i];
@@ -114,6 +137,7 @@ export const IconObj: React.FC<{name: string; f: number; first?: boolean}> = ({n
           const keep = Math.max(2, Math.ceil((left / lens[i]) * pts.length));
           return <Ln key={i} pts={pts.slice(0, keep)} w={4.2} />;
         })}
+      </group>
       </group>
     </>
   );

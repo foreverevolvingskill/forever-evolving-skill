@@ -90,11 +90,12 @@ const loadReel = async () => {
   reel.sound ??= true;
   if (reel.music === undefined) { const used = lastRows(1)[0]?.music; reel.music = MUSIC[(MUSIC.indexOf(used) + 1) % MUSIC.length]; } // a different track from last time
   if (JSON.stringify(reel) !== before) writeJson(at('reel.json'), reel);
-  const {exists} = await import(pathToFileURL(at('objects.mjs')).href);
+  const {exists, moveProblem} = await import(pathToFileURL(at('objects.mjs')).href);
   const fixes = [], notes = [];
   if (reel.beats.length > 6) notes.push(`${reel.beats.length} beats: 4 to 6 is the target, and the sketchboard shows the first 6`);
   reel.beats.forEach((b, i) => {
     if (!exists(b.obj)) fixes.push(`beat ${i + 1}: there is no object called "${b.obj}". Find one with: node fes.mjs plan <word>`);
+    else if (moveProblem(b.obj, b.move)) fixes.push(`beat ${i + 1}: ${moveProblem(b.obj, b.move)}`);
     const cap = String(b.cap ?? '');
     if (!cap.trim()) fixes.push(`beat ${i + 1}: the caption is empty`);
     else if (cap.length > 40) fixes.push(`beat ${i + 1}: the caption "${cap}" is too long to read in two seconds. Use 1 to 3 words.`);
@@ -195,6 +196,7 @@ if (cmd === 'setup') {
   say(rows.length ? 'your last reels (make this one different):' : 'no earlier reels: anything goes');
   for (const j of rows) say(`  ${j.at}  opens with ${j.objects[0]} "${j.opens}"  |  ${j.objects.join(' > ')}  |  music ${j.music ?? 'none'}`);
   for (const w of words()) { say(`== ${w}`); for (const l of find(w.split(/\s+/), {max: 6})) say(`  ${l}`); }
+  say('moves: add "move" to a beat so its object does something. 3D prop: hop, double, stack, drive. Icon: fly, beat.');
   bar('reel', 1, 3, 'planned');
 } else if (cmd === 'sheet') {
   needReady();

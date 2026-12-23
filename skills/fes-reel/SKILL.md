@@ -40,7 +40,20 @@ Then run ONE command with one word per beat (two words in quotes count as one se
 
 It prints their colour, their last reels (make this one different: another opening object, another order), and ready objects for every word. It also starts the timer.
 
-**Pick ready objects, do not draw.** Take the first result that honestly fits and copy its name exactly, for example `"obj": "icon:scissors"`, `"obj": "icon:tabler/razor"` or `"obj": "model:couch"` (a small 3D prop that turns slowly). The list is already sorted for their look. Plurals work. If a word finds nothing good, run `plan` again with a related word: what the thing is made of, where it is found, or a close shape. Never pick an object that does not honestly stand for the beat. For a time of day, put the time in the caption and use a sunrise, sun or moon. An icon is a fixed picture, so do not caption a detail it does not show. Only write a new beat in `src/my/` when nothing fits and the beat needs real motion (see "Drawing a new object").
+**Pick ready objects, do not draw.** Take the first result that honestly fits and copy its name exactly, for example `"obj": "icon:scissors"`, `"obj": "icon:tabler/razor"` or `"obj": "model:couch"` (a small 3D prop that turns slowly). The list is already sorted for their look. Plurals work. If a word finds nothing good, run `plan` again with a related word: what the thing is made of, where it is found, or a close shape. Never pick an object that does not honestly stand for the beat. For a time of day, put the time in the caption and use a sunrise, sun or moon. An icon is a fixed picture, so do not caption a detail it does not show. Only write a new beat in `src/my/` when nothing fits and no move below does the job (see "Drawing a new object").
+
+**Make it do something.** A ready object can act out the caption instead of only standing there. Add `"move"` to its beat:
+
+| Object | Move | What it does |
+|---|---|---|
+| 3D prop | `hop` | crouches, jumps, lands with weight |
+| 3D prop | `double` | a second one drops in ("double cheese", "two for one") |
+| 3D prop | `stack` | hangs in layers, then drops together (a burger, a sofa, anything built from parts) |
+| 3D prop | `drive` | wheels turn, the body rides on its springs (cars) |
+| Icon | `fly` | lifts off the floor and banks |
+| Icon | `beat` | nods in time, twice a second |
+
+Some objects move by themselves with no `"move"`: a car drives, the burger stacks, a plane or rocket flies, headphones and a heart keep time. `"move": "none"` keeps any object calm. Pick the move the caption is about, use at most three moves in a reel, and never the same move on two beats in a row. `Flower` is a ready beat on its own: a flower that opens petal by petal.
 
 Write `fes-studio/reel.json`:
 
@@ -53,6 +66,7 @@ Write `fes-studio/reel.json`:
 - `title`: 2 to 4 plain words for the idea. The video file is named after it.
 - `kind`: `business`, `story`, `facts` or `other`.
 - `cap`: 1 to 3 words. `hi`: the one word of the caption that carries the meaning; it is shown in their colour.
+- `move` (optional, per beat): see "Make it do something".
 - `frames` (optional, per beat): 30 per second, default 66.
 - Leave out colour, music and sound: the studio fills them in from what they chose, and picks a different piano track from last time. If they name a colour in words for this reel, add `"color"` with a clear, bright hex (orange `#FF8A1F`, green `#3DDC84`, red `#FF4D4D`, purple `#A78BFA`).
 
@@ -113,7 +127,7 @@ No menu, no other question. They will say what they want next.
 
 **Music.** Four piano tracks ship with the skill: `calm`, `bright`, `playful`, `tender`. The studio picks one that differs from the last reel; set `"music"` yourself when one clearly fits the idea better, or `"music": "none"` if they ask for no music. It sits quietly under a voice and fades out at the end. Never download music.
 
-**Effects.** Five sounds are made by code on this computer: `whoosh`, `impact`, `riser`, `pop`, `tap`. A soft whoosh is added on every change of beat, and a beat can carry one sound at a frame: `{"sfx": "impact", "sfxAt": 36}`. Match a sound to a visible motion, never repeat the same sound on every beat. No chimes, dings or beeps, ever. `"sound": false` turns effects off.
+**Effects.** Five sounds are made by code on this computer: `whoosh`, `impact`, `riser`, `pop`, `tap`. A soft whoosh is added on every change of beat, and a beat can carry one sound at a frame: `{"sfx": "impact", "sfxAt": 36}`. Match a sound to a visible motion, never repeat the same sound on every beat. The moves land on a fixed frame, which is where an `impact` or `tap` belongs: `stack` at 25, `double` at 36, `hop` at 43. No chimes, dings or beeps, ever. `"sound": false` turns effects off.
 
 ## Rules that make reels people send (apply them silently)
 
@@ -126,7 +140,7 @@ No menu, no other question. They will say what they want next.
 
 ## Drawing a new object
 
-When the library has nothing for a beat, write it in `fes-studio/src/my/` (never `src/kit/`, which updates replace) and register it in `src/my/index.ts`. Read `craft.md` in the `fes-principles` skill first, and one beat in `src/kit/Beats.tsx` to copy its shape. A beat is a component that receives the local frame `f` and returns parts from the kit: `Ln`, `BoxW`, `BallW`, `FloorDisc`, `ShadowRing`, with `tween`, `wobble` and the easing presets `E`. Keep it within about 5.6 units wide and 4.5 high. Things that fall must land on the floor (y = 0), not pass through it. Do this without narrating it.
+When the library has nothing for a beat and no move fits, write it in `fes-studio/src/my/` (never `src/kit/`, which updates replace) and register it in `src/my/index.ts`. Read `craft.md` in the `fes-principles` skill first, and one beat in `src/kit/Beats.tsx` to copy its shape. A beat is a component that receives the local frame `f` and returns parts from the kit: `Ln`, `BoxW`, `BallW`, `FloorDisc`, `ShadowRing`, with `tween`, `wobble` and the easing presets `E`. Keep it within about 5.6 units wide and 4.5 high. Things that fall must land on the floor (y = 0), not pass through it. Do this without narrating it.
 
 ## If they are stuck for an idea
 

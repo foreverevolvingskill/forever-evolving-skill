@@ -10,7 +10,17 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
 
-export const BUILT_IN = {Bounce: 'ball bounce weight impact pressure', Hammer: 'hammer hit strike build anticipation', Track: 'slow fast ease speed effort', Pole: 'spring late consequence follow', Arc: 'throw journey growth trajectory', Timing: 'heavy light box balloon compare'};
+export const BUILT_IN = {Bounce: 'ball bounce weight impact pressure', Hammer: 'hammer hit strike build anticipation', Track: 'slow fast ease speed effort', Pole: 'spring late consequence follow', Arc: 'throw journey growth trajectory', Timing: 'heavy light box balloon compare', Flower: 'flower florist bloom petal bouquet garden spring blossom'};
+// what a ready object can do: {"obj": "model:tomato", "move": "hop"}. Left out, the object picks its own (a car drives, a plane flies).
+export const MOVES = {model: ['turn', 'hop', 'double', 'stack', 'drive'], icon: ['draw', 'fly', 'beat']};
+/** what is wrong with a beat's move, in words, or null when it is fine */
+export const moveProblem = (obj, move) => {
+  if (move === undefined || move === null || move === 'none') return null;
+  const kind = String(obj).startsWith('model:') ? 'model' : String(obj).startsWith('icon:') ? 'icon' : null;
+  if (!kind) return `"${obj}" is a ready animated beat and takes no move. Remove "move".`;
+  if (MOVES[kind].includes(move)) return null;
+  return `there is no move called "${move}" for ${kind === 'model' ? 'a 3D prop' : 'an icon'}. Use one of: ${MOVES[kind].join(', ')}`;
+};
 // whole words only: "bread" must not match "breadth". A longer form of the word (shop / shopping) counts for less.
 const ENDINGS = ['s', 'es', 'ing', 'ed', 'er', 'ers', 'y'];
 // everyday words the icon sets do not use, pointed at the nearest honest objects
@@ -105,7 +115,7 @@ export const find = (words, {look = lookInUse(), max = 12} = {}) => {
   if (!direct.length && hits.length) out.push(`Nothing is called "${q.join(' ')}". Nearest:`);
   for (const [name, words2] of Object.entries(BUILT_IN)) if (q.some((w) => words2.split(' ').includes(w) || name.toLowerCase() === w)) out.push(`${name}  (built-in animated beat)`);
   const props = L.models.filter((m) => solid || m.lines !== false).map((m) => [m, score(m.name, m.tags)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).slice(0, 4)
-    .map(([m]) => `model:${m.name}  (3D prop: ${m.tags.slice(0, 3).join(', ')})`);
+    .map(([m]) => `model:${m.name}  (3D prop: ${m.tags.slice(0, 3).join(', ')}${m.move ? `; moves by itself: ${m.move}` : ''})`);
   const icons = hits.map(([name]) => `icon:${name}${L.tags[name] ? `  (${L.tags[name].slice(0, 4).join(', ')})` : ''}`);
   out.push(...(solid ? [...props, ...icons] : [...icons, ...props]));
   if (!hits.length && !props.length) out.push('No ready object for that word. Try a related one: what it is made of (bread -> wheat), where it is found (bread -> store), or its shape (loaf -> croissant, cake).');

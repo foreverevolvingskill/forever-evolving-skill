@@ -3,9 +3,9 @@
 ## How it is built
 
 - `fes-studio/` is a Remotion project. One composition, `Reel`, driven by `reel.json`.
-- `reel.json`: `{"title", "kind", "beats": [{"obj", "cap", "hi?", "sub?", "frames?", "yaw?", "sfx?", "sfxAt?"}], "color?", "music?", "sound?", "audio?"}`. 30 fps, default 66 frames a beat. What you leave out is filled in from `profile.json`.
+- `reel.json`: `{"title", "kind", "beats": [{"obj", "cap", "hi?", "sub?", "frames?", "yaw?", "move?", "sfx?", "sfxAt?"}], "color?", "music?", "sound?", "audio?"}`. 30 fps, default 66 frames a beat. What you leave out is filled in from `profile.json`.
 - `src/kit/` belongs to the skill and is replaced by `/update-skill`. `src/my/` is yours and is never touched.
-- A beat is `React.FC<{f: number}>`, a pure function of the frame, returning parts from the kit: `Ln`, `BoxW`, `BallW`, `FloorDisc`, `ShadowRing`, plus `tween`, `wobble` and the easing presets `E`. Register it in `src/my/index.ts`.
+- A beat is `React.FC<{f: number}>`, a pure function of the frame, returning parts from the kit: `Ln`, `BoxW`, `BallW`, `FloorDisc`, `ShadowRing`, plus `tween`, `wobble` and the easing presets `E`. Register it in `src/my/index.ts`. A ready object takes `"move"`: `turn`, `hop`, `double`, `stack` or `drive` for a 3D prop (`src/kit/Models.tsx`), `draw`, `fly` or `beat` for an icon (`src/kit/Icons.tsx`).
 - Finished videos land in `fes-studio/out/` as `<title>-<date>-<n>.mp4`, each with its `reel.json` next to it. Nothing there is overwritten.
 
 ## Commands (inside `fes-studio`)

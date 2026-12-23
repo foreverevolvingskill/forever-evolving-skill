@@ -6,18 +6,24 @@ import {BEATS} from './Beats';
 import {MY_BEATS} from '../my';
 import {END_CARD_FRAMES, EndCard} from './Brand';
 import {fontFamily} from './Fonts';
-import {IconObj, hasIcon} from './Icons';
-import {ModelObj, hasModel} from './Models';
+import {IconObj, hasIcon, iconMove} from './Icons';
+import {ModelObj, hasModel, modelMove} from './Models';
 
 /** hi: one word of the caption to show in the accent colour */
 export type Sfx = 'whoosh' | 'impact' | 'riser' | 'pop' | 'tap';
-/** sfx: one of the five kit sounds, played at frame sfxAt of the beat (default 0). say: the sentence an AI voice reads for this beat. */
-export type ReelBeat = {obj: string; cap: string; sub?: string; hi?: string; frames?: number; yaw?: number; sfx?: Sfx; sfxAt?: number; say?: string};
+/** sfx: one of the five kit sounds, played at frame sfxAt of the beat (default 0). say: the sentence an AI voice reads for this beat.
+ *  move: what a ready object does. A 3D prop: turn, hop, double, stack, drive. An icon: draw, fly, beat. Left out, the object picks its own. */
+export type ReelBeat = {obj: string; cap: string; sub?: string; hi?: string; frames?: number; yaw?: number; move?: string; sfx?: Sfx; sfxAt?: number; say?: string};
 /** color: any CSS colour for the lines or solid shapes (default ice white). color2: an optional second brand colour (the floor in the solid
  *  look, the small line under the caption). look: '3d' (camera above, depth) or '2d' (flat, straight-on). title and kind are notes for the
  *  studio scripts (the file name, the kind of reel) and are not drawn. */
 export type ReelProps = {beats: ReelBeat[]; audio?: string; audioVolume?: number; endCard?: boolean; color?: string; color2?: string; look?: '3d' | '2d'; font?: string; style?: 'wire' | 'solid'; sound?: boolean; sfxVolume?: number; music?: 'calm' | 'bright' | 'playful' | 'tender' | 'none' | false; musicVolume?: number; title?: string; kind?: string};
 export const DEFAULT_BEAT = 66;
+/** one component per ready object and move, made once: the same object stays mounted from frame to frame instead of being rebuilt */
+const READY = new Map<string, React.FC<{f: number}>>();
+const ready = (key: string, make: React.FC<{f: number}>) => { if (!READY.has(key)) READY.set(key, make); return READY.get(key)!; };
+/** every move proves one animation principle */
+const MOVE_PRINCIPLE: Record<string, string> = {turn: 'Solid drawing', hop: 'Squash and stretch', double: 'Timing', stack: 'Timing', drive: 'Secondary action', draw: 'Staging', fly: 'Arcs', beat: 'Timing'};
 // endCard is off by default: reels carry no watermark. The first beat starts in place so frame 0 is never black.
 
 export const reelFrames = (p: ReelProps) =>
@@ -61,8 +67,12 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
     if (icon && !hasIcon(icon)) throw new Error(`No icon called "${icon}". Find one with: node objects.mjs find <word>`);
     const model = bt.obj.startsWith('model:') ? bt.obj.slice(6) : null;
     if (model && !hasModel(model)) throw new Error(`No 3D prop called "${model}". Find one with: node objects.mjs find <word>`);
-    if (model) return {Obj: ((p: {f: number}) => <ModelObj name={model} f={p.f} first={first} />) as React.FC<{f: number}>, principle: 'Solid drawing', yaw: -0.3};
-    const e = icon ? {Obj: ((p: {f: number}) => <IconObj name={icon} f={p.f} first={first} />) as React.FC<{f: number}>, principle: 'Staging', yaw: -0.22} : all[bt.obj];
+    if (model) {
+      const mv = modelMove(model, bt.move); //   a moving prop turns by itself, so the stage does not turn it as well
+      return {Obj: ready(`model:${model}|${mv}|${first}`, (p) => <ModelObj name={model} f={p.f} first={first} move={mv} />), principle: MOVE_PRINCIPLE[mv], yaw: mv === 'turn' ? -0.3 : 0};
+    }
+    const iv = icon ? iconMove(icon, bt.move) : 'draw';
+    const e = icon ? {Obj: ready(`icon:${icon}|${iv}|${first}`, (p) => <IconObj name={icon} f={p.f} first={first} move={iv} />), principle: MOVE_PRINCIPLE[iv], yaw: iv === 'draw' ? -0.22 : 0} : all[bt.obj];
     if (!e) throw new Error(`Unknown beat "${bt.obj}". Known beats: ${Object.keys(all).join(', ')}. Or use an icon: node objects.mjs find <word>`);
     return e;
   };
