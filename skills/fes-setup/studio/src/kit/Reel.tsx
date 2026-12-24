@@ -97,12 +97,13 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   const place = solid && look !== '2d' ? beats.find((x) => PLACE_NAMES.includes(x.obj))?.obj : undefined;
   const SCROLL = place ? 6.2 : 8; //                        in a place the floor hides what comes from below, so the next object follows closer
   const slide = tween(lf, 0, TRANS, 0, SCROLL, 'slowInOut');
+  const drift = (o: string, f: number) => (o === 'Street' ? 0 : f * 0.0025); // everything turns very slowly, except a street: its road stays level
   const layers: {key: string; Obj: React.FC<{f: number}>; y: number; local: number; yaw: number}[] = [];
   if (idx > 0 && lf < TRANS) {
     const pb = beats[idx - 1], pe = resolve(pb, idx - 1 === 0), plen = pb.frames ?? DEFAULT_BEAT;
-    layers.push({key: `out${idx - 1}`, Obj: pe.Obj, y: slide, local: plen + lf, yaw: (pb.yaw ?? pe.yaw) + (plen + lf) * 0.0025});
+    layers.push({key: `out${idx - 1}`, Obj: pe.Obj, y: slide, local: plen + lf, yaw: (pb.yaw ?? pe.yaw) + drift(pb.obj, plen + lf)});
   }
-  layers.push({key: `in${idx}`, Obj: entry.Obj, y: idx === 0 ? 0 : slide - SCROLL, local: lf, yaw: (b.yaw ?? entry.yaw) + lf * 0.0025});
+  layers.push({key: `in${idx}`, Obj: entry.Obj, y: idx === 0 ? 0 : slide - SCROLL, local: lf, yaw: (b.yaw ?? entry.yaw) + drift(b.obj, lf)});
   if (tail >= 0) {
     const go = tween(tail, 0, LOOP_FRAMES, 0, SCROLL, 'slowInOut'), oe = resolve(beats[0], true);
     layers[layers.length - 1].y = go;

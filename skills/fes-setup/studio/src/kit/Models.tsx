@@ -255,22 +255,25 @@ const Stack: React.FC<{fitted: Fitted; f: number; cuts?: number[]}> = ({fitted, 
   );
 };
 
-// ---- drive: secondary action. The wheels turn, the body rides on its springs and dips once as if braking, and the car sweeps round.
-const Drive: React.FC<{fitted: Fitted; f: number}> = ({fitted, f}) => {
+// ---- drive: secondary action. The wheels turn, the body rides on its springs and dips once as if braking.
+// It always drives straight ahead, never round: on a road it keeps to the road and the street goes by; anywhere else it drives in from the left and stops.
+const AHEAD = 1.2; //                                             three quarters to the right, so the front can be seen
+const Drive: React.FC<{fitted: Fitted; f: number; first?: boolean; road?: boolean}> = ({fitted, f, first, road}) => {
   const {solid} = useContext(LookCtx);
-  const bob = 0.012 * Math.sin(f * 0.9), dip = wobble(f, 26, -0.05, 0.07, 0.4);
-  for (const w of fitted.wheels) w.rotation.x = w.userData.rest.rx + f * 0.3;
+  const go = road ? 0 : (first ? 0 : tween(f, 0, 30, -2.4, 0, 'slowOut')) + 0.004 * f, roll = road ? f * 0.3 : go / 0.42; // the wheels turn as far as the car has moved
+  const bob = 0.012 * Math.sin(f * 0.9), dip = road || first ? 0 : wobble(f, 24, -0.05, 0.07, 0.4), yaw = road ? Math.PI / 2 : AHEAD;
+  for (const w of fitted.wheels) w.rotation.x = w.userData.rest.rx + roll;
   for (const b of fitted.body) { b.position.y = b.userData.rest.y + bob * 0.35; b.rotation.x = b.userData.rest.rx + dip; }
   return (
-    <>
+    <group position={[Math.sin(yaw) * go, 0, Math.cos(yaw) * go]}>
       <ShadowRing height={0.1} r={shadowR(fitted)} />
-      <group rotation={[0, 0.35 + f * 0.018, 0]} position={[0, solid ? 0 : bob * 2, 0]}><Body fitted={fitted} roll={f * 0.3} /></group>
-    </>
+      <group rotation={[0, yaw, 0]} position={[0, solid ? 0 : bob * 2, 0]}><Body fitted={fitted} roll={roll} /></group>
+    </group>
   );
 };
 
 /** a prop as a beat */
-export const ModelObj: React.FC<{name: string; f: number; first?: boolean; move?: ModelMove}> = ({name, f, first, move = 'turn'}) => {
+export const ModelObj: React.FC<{name: string; f: number; first?: boolean; move?: ModelMove; road?: boolean}> = ({name, f, first, move = 'turn', road}) => {
   const fitted = useFitted(useModel(name), SIZE_FOR[move] ?? SIZE);
   if (!fitted) return <FloorDisc />;
   return (
@@ -279,7 +282,7 @@ export const ModelObj: React.FC<{name: string; f: number; first?: boolean; move?
       {move === 'hop' ? <Hop fitted={fitted} f={f} />
         : move === 'double' ? <Double fitted={fitted} f={f} />
         : move === 'stack' ? <Stack fitted={fitted} f={f} cuts={BY_NAME.get(name)?.layers} />
-        : move === 'drive' ? <Drive fitted={fitted} f={f} />
+        : move === 'drive' ? <Drive fitted={fitted} f={f} first={first} road={road} />
         : <Turn fitted={fitted} f={f} first={first} />}
     </>
   );

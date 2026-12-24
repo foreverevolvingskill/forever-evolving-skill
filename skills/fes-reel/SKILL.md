@@ -49,7 +49,7 @@ It prints their colour, their last reels (make this one different: another openi
 | 3D prop | `hop` | crouches, jumps, lands with weight |
 | 3D prop | `double` | a second one drops in ("double cheese", "two for one") |
 | 3D prop | `stack` | hangs in layers, then drops together (a burger, a sofa, anything built from parts) |
-| 3D prop | `drive` | wheels turn, the body rides on its springs (cars) |
+| 3D prop | `drive` | drives in, straight ahead, and stops; the wheels turn (cars) |
 | Icon | `fly` | lifts off the floor and banks |
 | Icon | `beat` | nods in time, twice a second |
 

@@ -2,6 +2,9 @@
 
 Newest first.
 
+## 1.3.1
+- Cars drive in, straight ahead, and stop.
+
 ## 1.3.0
 - Every reel now loops: the end scrolls back into the opening picture, and the check looks at it. `"loop": false` turns it off.
 - A finished check can no longer hold up your video if it is slow to close.
