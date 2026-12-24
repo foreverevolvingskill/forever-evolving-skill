@@ -8,6 +8,7 @@ import nodes from 'lucide-static/icon-nodes.json';
 import tabler from '@iconify-json/tabler/icons.json';
 import {svgPathProperties} from 'svg-path-properties';
 import {FloorDisc, Ln, LookCtx, ShadowRing, Tube, tween, type V3} from './WireKit';
+import {SlabFaces, SlabStroke, useSlabs} from './Depth';
 
 type Node = [string, Record<string, string>];
 const LUCIDE = nodes as unknown as Record<string, Node[]>;
@@ -112,12 +113,14 @@ export const IconObj: React.FC<{name: string; f: number; first?: boolean; move?:
   const settle = f < t0 ? 1 : 1 + (first ? 0.14 : 0.06) * Math.exp(-0.28 * (f - t0)) * Math.cos(0.55 * (f - t0)); // overshoot, then settle
   const breathe = 1 + 0.015 * Math.sin((f / 66) * Math.PI * 2); //  secondary action during the hold
   const sway = (3 * Math.PI) / 180 * Math.sin((f / 80) * Math.PI * 2);
-  const {solid} = useContext(LookCtx);
+  const {solid, flat} = useContext(LookCtx);
+  const deep = useSlabs(strokes, !solid && !flat);
+  const shell = first ? 1 : tween(f, 14, 26, 0, 1); //               the glass fills in once the outline stands
   // the moves sit around the drawing, so they work in every look
   const hit = move === 'beat' ? Math.exp(-0.28 * (f % 15)) * Math.cos(0.5 * (f % 15)) : 0; //   a nod on every half second
   const lift = move === 'fly' ? tween(f, 30, 48, 0, 0.26) + 0.05 * Math.sin(f * 0.16) : 0;
   const room = move === 'fly' ? 0.94 : 1; //                         a little smaller, so it has air to rise into
-  const yaw = move === 'fly' ? 0.58 * Math.sin((f - 20) * 0.048) : move === 'beat' ? 0.5 * Math.cos(f * 0.034) : 0; // swings, never edge-on
+  const yaw = move === 'fly' ? 0.58 * Math.sin((f - 20) * 0.048) : move === 'beat' ? 0.5 * Math.cos(f * 0.034) : deep ? -0.36 - 0.2 * Math.cos(f * 0.045) : 0; // swings, never edge-on; a drawn block turns slowly, so its thickness shows
   const bank = move === 'fly' ? 0.14 * Math.sin(f * 0.11) : move === 'beat' ? 0.09 * Math.sin((f / 30) * Math.PI * 2) : 0;
   const pulse = move === 'fly' ? 0.6 * Math.sin(f * 0.15) : hit * 2;
   let used = 0;
@@ -133,10 +136,11 @@ export const IconObj: React.FC<{name: string; f: number; first?: boolean; move?:
           if (left <= 0) return null;
           // the solid look: every stroke is a thick tube in the brand colour, lit like the 3D props
           if (solid) return <Tube key={i} pts={pts} r={0.15} drawn={Math.min(1, left / (lens[i] || 1))} />;
-          if (left >= lens[i]) return <Ln key={i} pts={pts} w={4.2} />;
-          const keep = Math.max(2, Math.ceil((left / lens[i]) * pts.length));
-          return <Ln key={i} pts={pts.slice(0, keep)} w={4.2} />;
+          const keep = left >= lens[i] ? pts.length : Math.max(2, Math.ceil((left / lens[i]) * pts.length));
+          if (!deep) return <Ln key={i} pts={keep === pts.length ? pts : pts.slice(0, keep)} w={4.2} />;
+          return <SlabStroke key={i} deep={deep} i={i} left={left} keep={keep} />;
         })}
+        {deep ? <SlabFaces deep={deep} shell={shell} /> : null}
       </group>
       </group>
     </>

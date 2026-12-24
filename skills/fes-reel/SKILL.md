@@ -149,6 +149,7 @@ No menu, no other question. They will say what they want next.
 - The last beat makes the first one land harder, so the reel loops.
 - 8 to 20 seconds.
 - No watermark and no end card.
+- Every reel loops: the end scrolls back into the opening picture by itself, so do not add a goodbye beat. Only if they ask for a clear ending, set `"loop": false`.
 
 ## Drawing a new object
 

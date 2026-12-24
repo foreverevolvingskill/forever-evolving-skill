@@ -1,7 +1,7 @@
 // Forever Evolving Skill: the automatic check every reel gets before the user sees it.
 //   node qa.mjs <video file>          (`node fes.mjs make` runs this for you on every new reel)
 // Checks: length, an empty first frame, blank frames, anything frozen for 2 s or more, whether sound is present and how loud,
-// and (on a black background) whether the picture stays inside the platform safe box. One line per check, then a verdict.
+// (on a black background) whether the picture stays inside the platform safe box, and whether the end flows back into the start. One line per check, then a verdict.
 // It reads the video with the small ffmpeg that Remotion installs, so nothing extra is needed.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,11 +31,15 @@ const n = Math.floor(raw.length / (W * H));
 if (!n) { console.log('[fix] could not read the picture'); process.exit(1); }
 const at = (f, x, y) => raw[f * W * H + y * W + x];
 const maxOf = (f) => { let m = 0; for (let i = f * W * H, e = i + W * H; i < e; i++) if (raw[i] > m) m = raw[i]; return m; };
+let reel = {}; try { reel = JSON.parse(fs.readFileSync(path.join(here, 'reel.json'), 'utf8')); } catch { /* no reel.json: check the picture alone */ }
+const beats = Array.isArray(reel.beats) ? reel.beats : [], place = reel.style === 'solid' && beats.some((b) => ['Counter', 'Street', 'Room'].includes(b.obj));
 const sec = (f) => (f / fps).toFixed(1);
 
-maxOf(0) < 90 ? fix('the first frame is empty or nearly black: the subject must be on screen from frame 0') : ok('the first frame shows the subject');
+/** in a place the wall is never dark: something must stand out against it, above the floor */
+const spread = (f) => { let a = 255, b = 0; for (let y = 0; y < 85; y++) for (let x = 4; x < 104; x++) { const v = at(f, x, y); if (v < a) a = v; if (v > b) b = v; } return b - a; };
+(place ? spread(0) < 40 : maxOf(0) < 90) ? fix('the first frame is empty or nearly black: the subject must be on screen from frame 0') : ok('the first frame shows the subject');
 
-const blank = []; for (let f = 0; f < n; f++) if (maxOf(f) < 45) blank.push(f);
+const blank = []; for (let f = 0; f < n; f++) if (place ? spread(f) < 25 : maxOf(f) < 45) blank.push(f);
 blank.length ? fix(`${blank.length} blank frame(s), first at ${sec(blank[0])} s`) : ok('no blank frames');
 
 let still = 0, worst = 0, worstAt = 0;
@@ -47,17 +51,23 @@ worst >= fps * 2 ? fix(`nothing moves for ${(worst / fps).toFixed(1)} s from ${s
 
 // safe box: measured against a dark background (black in the line looks, deep navy in the solid look)
 let cornersDark = true; for (const f of [0, Math.floor(n / 2), n - 1]) for (const [x, y] of [[1, 1], [W - 2, 1], [1, H - 2], [W - 2, H - 2]]) if (at(f, x, y) > 60) cornersDark = false;
-if (!cornersDark) note('safe box not checked (the background is not dark); look at the sketchboard instead');
+if (place) { /* a place fills the whole picture on purpose; its sign, objects and words have fixed spots inside the box */ }
+else if (!cornersDark) note('safe box not checked (the background is not dark); look at the sketchboard instead');
 else {
   // skip the first frames of each beat: objects cross the edges on purpose while they scroll in and out
   const moving = new Set();
-  try { let t = 0; for (const b of JSON.parse(fs.readFileSync(path.join(here, 'reel.json'), 'utf8')).beats) { for (let k = 0; k < 14; k++) moving.add(t + k); t += b.frames ?? 66; } } catch { /* no reel.json: check every frame */ }
+  let t = 0; for (const b of [...beats, {}]) { for (let k = 0; k < 14; k++) moving.add(t + k); t += b.frames ?? 66; } // the empty one is the scroll that closes the loop
   let x1 = W, x2 = 0, y1 = H, y2 = 0;
   for (let f = 0; f < n; f += 2) if (!moving.has(f) && !moving.has(f + 1)) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(f, x, y) > 110) { if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y; }
   const b = [x1 * K, (x2 + 1) * K, y1 * K, (y2 + 1) * K];
   b[2] < 250 || b[3] > 1290 || b[0] < 40 || b[1] > 1000
     ? note(`the picture reaches x ${b[0]}-${b[1]}, y ${b[2]}-${b[3]}; the safe box is x 65-960, y 290-1248`)
     : ok('subject and captions stay inside the safe box');
+}
+
+if (beats.length > 1 && reel.loop !== false && !reel.endCard) {
+  let d = 0; for (let i = 0; i < W * H; i++) d += Math.abs(raw[(n - 1) * W * H + i] - raw[i]);
+  d / (W * H) < 3 ? ok('the end flows back into the start') : note('the last picture is not the first one, so the loop shows a jump');
 }
 
 if (!hasAudio) note('no sound track (fine for a captions-only reel; "sound": true adds effects)');

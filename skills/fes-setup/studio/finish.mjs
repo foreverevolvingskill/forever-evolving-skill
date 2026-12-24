@@ -3,7 +3,7 @@
 //   node finish.mjs            (`node fes.mjs make` runs this for you)
 // It works on a fresh temporary file every time and only gives the video its name once the render AND the check have passed.
 // If the render fails it tries once more, quietly; if that fails too it says so and stops. It can never report on an old video.
-import {spawnSync} from 'node:child_process';
+import {spawn, spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -63,7 +63,15 @@ const lev = hasAudio
   : {status: 1};
 if (lev.status !== 0 || !fs.existsSync(levelled)) fs.copyFileSync(raw, levelled); //   no sound track, or levelling failed: go on with the render itself
 
-const qa = spawnSync(process.execPath, [path.join(here, 'qa.mjs'), levelled], {encoding: 'utf8'});
+// the check prints its verdict last. On some computers a finished check is slow to close, so go on as soon as the verdict is there.
+const qa = await new Promise((done) => {
+  const c = spawn(process.execPath, [path.join(here, 'qa.mjs'), levelled], {stdio: ['ignore', 'pipe', 'inherit']});
+  let stdout = '', wait = null;
+  const verdict = () => (/^PASS: ready to show/m.test(stdout) ? 0 : /^\d+ thing\(s\) to fix/m.test(stdout) ? 1 : null);
+  c.stdout.setEncoding('utf8');
+  c.stdout.on('data', (d) => { stdout += d; if (verdict() !== null && !wait) wait = setTimeout(() => { c.kill(); done({status: verdict(), stdout}); }, 2000); });
+  c.on('close', (code) => { clearTimeout(wait); done({status: verdict() ?? (code || 1), stdout}); });
+});
 process.stdout.write(qa.stdout || '');
 if (qa.status !== 0) { console.log(`[fix] the check did not pass, so no video was saved. The try is at ${rel(levelled)} if you want to look.`); process.exit(1); }
 

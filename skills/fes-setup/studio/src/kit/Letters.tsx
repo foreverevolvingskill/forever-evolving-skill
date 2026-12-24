@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {CAPTION_FONT, fontLoads} from './LocalFont';
 import {LookCtx, WIRE, type V3} from './WireKit';
+import {DEPTH, glassColour} from './Depth';
 
 /** hold the render until `done`, then draw once more by hand: the canvas only draws by itself when the frame number changes */
 export const useHold = (done: boolean, label: string) => {
@@ -106,7 +107,9 @@ export const Letters: React.FC<{text: string; size: number; pos?: V3; at?: 'left
         </>
       ) : (
         <>
-          {line && deep > 0 ? sheet(line.tex, ink ?? WIRE, -deep * 0.8, 0.28 * o, 'back') : null}
+          {/* the line looks: the same block of letters in dark glass, lighter towards the front */}
+          {DEPTH && deep > 0 && o > 0.98 ? Array.from({length: n}, (_, i) => sheet(fill.tex, `#${glassColour(ink).multiplyScalar(0.45 + 1.1 * (i / n)).getHexString()}`, -deep + (i * deep) / n - 0.004, 1, `s${i}`, true)) : null}
+          {line && deep > 0 ? sheet(line.tex, ink ?? WIRE, DEPTH ? -deep - 0.01 : -deep * 0.8, (DEPTH ? 0.5 : 0.28) * o, 'back') : null}
           {sheet(fill.tex, ink ?? WIRE, 0, Math.min(1, full) * o, 'fill')}
           {line ? sheet(line.tex, ink ?? WIRE, 0.002, o, 'line') : null}
         </>

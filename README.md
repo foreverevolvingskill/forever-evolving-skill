@@ -40,7 +40,7 @@ You get one picture with a numbered frame for every scene. Tap **Love it** or sa
 - Captions, or your own recording as the voice.
 - No watermark.
 
-**Premium** adds your brand: your fonts and tone, solid 3D and flat 2D looks, an optional AI voice, and new versions first.
+**Premium** adds your brand: your fonts and tone, solid 3D and flat 2D looks, whole places such as a shop counter or a street, an optional AI voice, and new versions first.
 
 ## Update
 

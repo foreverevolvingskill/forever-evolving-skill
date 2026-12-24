@@ -4,6 +4,7 @@
 import React, {useContext, useMemo} from 'react';
 import * as THREE from 'three';
 import {BallW, BoxW, Cap, E, FloorDisc, Ln, LookCtx, ShadowRing, TAU, WireStage, circlePts, slideY, tween, wobble, type V3} from './WireKit';
+import {DEPTH, GoldenFlower} from './Depth';
 
 
 // ---- 1 squash and stretch
@@ -164,15 +165,16 @@ const Flat: React.FC<{x?: number; y?: number; z?: number; r: number; c: string; 
     </group>
   );
 };
-const Flower: React.FC<{f: number}> = ({f}) => {
-  const {solid, color, color2} = useContext(LookCtx);
+const Flower: React.FC<{f: number}> = (p) => { const {flat} = useContext(LookCtx); return DEPTH && !flat ? <GoldenFlower {...p} /> : <FlatFlower {...p} />; };
+const FlatFlower: React.FC<{f: number}> = ({f}) => {
+  const {solid, color, color2, set} = useContext(LookCtx);
   const pot: [number, number][] = [[-0.62, 1.12], [0.62, 1.12], [0.46, 0.2], [-0.46, 0.2]];
   const potShape = useMemo(() => { const s = new THREE.Shape(); pot.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); return s; }, []);
   const sway = 0.07 * Math.sin(f * 0.13) + wobble(f, 44, 0.08, 0.08, 0.4);
   const leaf = tween(f, 22, 34, 0.35, 1, 'overshoot');
   return (
     <>
-      <Flat y={2.5} z={-1} r={2.35 + 0.05 * Math.sin(f * 0.1)} c={color} o={0.35} />
+      {set ? null : <Flat y={2.5} z={-1} r={2.35 + 0.05 * Math.sin(f * 0.1)} c={color} o={0.35} />}
       <group position={[0, 1.1, 0]} rotation={[0, 0, sway]}>
         {solid ? <mesh position={[0, 0.85, 0]}><planeGeometry args={[0.13, 1.7]} /><meshBasicMaterial color="#1E7F5C" toneMapped={false} /></mesh> : <Ln pts={[[0, 0.06, 0], [0, 1.2, 0]]} w={4} />}
         <group position={[0, 0.5, 0.01]} scale={leaf}><Flat x={0.42} y={0.16} r={0.42} sy={0.42} rot={0.5} c="#2FA777" /><Flat x={-0.42} y={0.16} r={0.42} sy={0.42} rot={-0.5} c="#2FA777" /></group>

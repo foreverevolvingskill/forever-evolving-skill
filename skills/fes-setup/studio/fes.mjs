@@ -127,7 +127,7 @@ const useAudio = (file, label) => {
   if (!secs) stop(toolProblem(here) ?? 'that file is not a sound the studio can read. Use an mp3, m4a or wav.');
   if (secs > 60) stop(`the recording is ${Math.round(secs)} seconds long. A reel is 8 to 30 seconds: use a shorter one.`);
   reel.audio = file;
-  fitBeats(reel, Math.ceil(secs * 30) + 12);
+  fitBeats(reel, Math.ceil(secs * 30) + (reel.loop === false || reel.beats.length < 2 ? 12 : 0)); // the 12 frames that close the loop come after the voice
   writeJson(at('reel.json'), reel);
   say(`${label}: ${secs.toFixed(1)} s, now under the reel. The scenes were stretched to end with it.`);
   if (secs > 30) say('[note] over 30 seconds is long for a reel');
@@ -237,7 +237,7 @@ if (cmd === 'setup') {
   if (PREMIUM) { // a few numbers, only if they said yes to sharing; signal.mjs writes nothing otherwise
     const profile = readJson(at('profile.json')) ?? {};
     const kind = ['business', 'story', 'facts', 'other'].includes(reel.kind) ? reel.kind : undefined;
-    const total = reel.beats.reduce((n, b) => n + (b.frames ?? 66), 0);
+    const total = reel.beats.reduce((n, b) => n + (b.frames ?? 66), reel.loop === false ? 0 : 12);
     run('signal.mjs', ['add', JSON.stringify({style: reel.style ?? profile.style ?? 'wire', look: reel.look ?? '3d', font: reel.font ?? 'inter', recipe_version: VERSION, beats: reel.beats.length, length_s: Math.round(total / 30), topic_kind: kind})]);
   }
   for (const l of lines.filter((x) => x.startsWith('[note]'))) say(l);

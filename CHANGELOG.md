@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.3.0
+- Every reel now loops: the end scrolls back into the opening picture, and the check looks at it. `"loop": false` turns it off.
+- A finished check can no longer hold up your video if it is slow to close.
+
 ## 1.2.1
 - On a Mac, the sound tool now starts from its own folder with its own libraries, the way the video engine starts it.
 - If the sound tool cannot start, the message says so, instead of blaming your video or your recording.

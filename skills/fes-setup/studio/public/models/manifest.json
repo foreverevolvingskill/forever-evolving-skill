@@ -9,12 +9,12 @@
    "lunch",
    "restaurant"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
   "credit": "none required",
-  "lines": false,
   "move": "stack",
   "layers": [
    0.34,
@@ -64,12 +64,12 @@
    "bakery",
    "loaf"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "tomato",
@@ -79,12 +79,12 @@
    "vegetable",
    "fresh"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
   "credit": "none required",
-  "lines": false,
   "move": "hop"
  },
  {
@@ -94,12 +94,12 @@
    "carrot",
    "vegetable"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "cheese",
@@ -108,12 +108,12 @@
    "cheese",
    "dairy"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
   "credit": "none required",
-  "lines": false,
   "move": "double"
  },
  {
@@ -140,12 +140,12 @@
    "green",
    "vegetable"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "onion",
@@ -154,12 +154,12 @@
    "onion",
    "vegetable"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
   "credit": "none required",
-  "lines": false,
   "move": "hop"
  },
  {
@@ -216,12 +216,12 @@
    "plate",
    "dish"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "pot",
@@ -231,12 +231,12 @@
    "cooking",
    "kitchen"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "pan",
@@ -247,12 +247,12 @@
    "cooking",
    "kitchen"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "oven",
@@ -263,12 +263,12 @@
    "bakery",
    "kitchen"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "fridge",
@@ -343,12 +343,12 @@
    "cafe",
    "prices"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "crate-tomatoes",
@@ -470,12 +470,12 @@
    "clean",
    "wash"
   ],
+  "lines": false,
   "title": "KayKit: Restaurant Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "armchair",
@@ -520,12 +520,12 @@
    "hotel",
    "bedroom"
   ],
+  "lines": false,
   "title": "KayKit: Furniture Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "floor-lamp",
@@ -613,12 +613,12 @@
    "store",
    "display"
   ],
+  "lines": false,
   "title": "KayKit: Furniture Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "table",
@@ -673,12 +673,12 @@
    "bar",
    "seat"
   ],
+  "lines": false,
   "title": "KayKit: Furniture Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "building",
@@ -705,12 +705,12 @@
    "store",
    "city"
   ],
+  "lines": false,
   "title": "KayKit: City Builder Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "tall-building",
@@ -754,12 +754,12 @@
    "drive",
    "vehicle"
   ],
+  "lines": false,
   "title": "KayKit: City Builder Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
   "licence": "CC0-1.0",
   "credit": "none required",
-  "lines": false,
   "move": "drive"
  },
  {
@@ -899,12 +899,12 @@
    "garden",
    "nature"
   ],
+  "lines": false,
   "title": "KayKit: City Builder Bits 1.0",
   "author": "Kay Lousberg",
   "source": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
   "licence": "CC0-1.0",
-  "credit": "none required",
-  "lines": false
+  "credit": "none required"
  },
  {
   "name": "water-tower",

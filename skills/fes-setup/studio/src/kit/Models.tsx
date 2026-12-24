@@ -7,6 +7,7 @@ import {continueRender, delayRender, staticFile} from 'remotion';
 import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {DEPTH, Glass} from './Depth';
 import manifest from '../../public/models/manifest.json';
 import {FloorDisc, Ln, LookCtx, ShadowRing, TAU, tween, wobble, type V3} from './WireKit';
 
@@ -69,29 +70,43 @@ const useFitted = (scene: THREE.Group | null, size = SIZE) => useMemo(() => {
   const dim = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   const k = size / Math.max(dim.x, dim.y, dim.z, 0.001);
   const fit = new THREE.Matrix4().makeScale(k, k, k).multiply(new THREE.Matrix4().makeTranslation(-mid.x, -box.min.y, -mid.z));
-  const edges: V3[] = [];
+  const edges: V3[] = [], glass: {geo: THREE.BufferGeometry; matrix: THREE.Matrix4}[] = [];
+  const spin: {at: V3; lines: V3[]; geo: THREE.BufferGeometry; matrix: THREE.Matrix4}[] = []; // the wheels of the line look
   const meshes: THREE.Mesh[] = [];
   root.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     meshes.push(m);
-    edgesOf(m.geometry, new THREE.Matrix4().multiplyMatrices(fit, m.matrixWorld), edges);
+    const matrix = new THREE.Matrix4().multiplyMatrices(fit, m.matrixWorld);
+    if (DEPTH && /wheel/i.test(m.name)) { //                       drawn around its own axle, so it can turn
+      const c = new THREE.Vector3().setFromMatrixPosition(matrix), own = new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z).multiply(matrix), lines: V3[] = [];
+      edgesOf(m.geometry, own, lines); spin.push({at: [c.x, c.y, c.z], lines, geo: m.geometry, matrix: own});
+      return;
+    }
+    edgesOf(m.geometry, matrix, edges); glass.push({geo: m.geometry, matrix});
   });
   // parts that can move on their own: wheels, and the body they carry
   const wheels: THREE.Object3D[] = [], body: THREE.Object3D[] = [];
   root.traverse((o) => { if (/wheel/i.test(o.name)) wheels.push(o); });
   if (wheels.length) for (const m of meshes) if (!wheels.includes(m)) body.push(m);
   for (const o of [...wheels, ...body]) o.userData.rest = {y: o.position.y, rx: o.rotation.x};
-  return {root, fit, edges, meshes, wheels, body, k, minY: box.min.y, height: dim.y * k, width: Math.max(dim.x, dim.z) * k};
+  return {root, fit, edges, glass, spin, meshes, wheels, body, k, minY: box.min.y, height: dim.y * k, width: Math.max(dim.x, dim.z) * k};
 }, [scene, size]);
 type Fitted = NonNullable<ReturnType<typeof useFitted>>;
 
 /** the prop itself, standing on the floor at the origin */
-const Body: React.FC<{fitted: Fitted; object?: THREE.Object3D}> = ({fitted, object}) => {
+const Pane: React.FC<{geo: THREE.BufferGeometry; matrix: THREE.Matrix4}> = ({geo, matrix}) => <mesh geometry={geo} matrixAutoUpdate={false} matrix={matrix}><Glass /></mesh>;
+const Body: React.FC<{fitted: Fitted; object?: THREE.Object3D; roll?: number}> = ({fitted, object, roll = 0}) => {
   const {solid} = useContext(LookCtx);
   return solid
     ? <group matrixAutoUpdate={false} matrix={fitted.fit}><primitive object={object ?? fitted.root} /></group>
-    : <Ln pts={fitted.edges} seg w={EDGE_W} />;
+    : (
+      <>
+        {DEPTH && fitted.glass.map((g, i) => <Pane key={i} {...g} />)}
+        <Ln pts={fitted.edges} seg w={EDGE_W} />
+        {fitted.spin.map((s, i) => <group key={`w${i}`} position={s.at} rotation={[roll, 0, 0]}><Pane geo={s.geo} matrix={s.matrix} />{s.lines.length ? <Ln pts={s.lines} seg w={EDGE_W} /> : null}</group>)}
+      </>
+    );
 };
 
 const squash = (s: number): V3 => [1 + s * 0.5, 1 - s, 1 + s * 0.5];
@@ -232,7 +247,7 @@ const Stack: React.FC<{fitted: Fitted; f: number; cuts?: number[]}> = ({fitted, 
       <group rotation={[0, -0.25 + f * 0.022, 0]} scale={squash(s)}>
         {layers.map((l, i) => (
           <group key={i} position={[0, up(i), 0]}>
-            {solid ? l.parts.map((p, j) => <mesh key={j} geometry={p.geo} material={p.material} matrixAutoUpdate={false} matrix={p.matrix} />) : <Ln pts={l.lines} seg w={EDGE_W} />}
+            {solid ? l.parts.map((p, j) => <mesh key={j} geometry={p.geo} material={p.material} matrixAutoUpdate={false} matrix={p.matrix} />) : <>{DEPTH && l.parts.map((p, j) => <Pane key={j} geo={p.geo} matrix={p.matrix} />)}<Ln pts={l.lines} seg w={EDGE_W} /></>}
           </group>
         ))}
       </group>
@@ -249,7 +264,7 @@ const Drive: React.FC<{fitted: Fitted; f: number}> = ({fitted, f}) => {
   return (
     <>
       <ShadowRing height={0.1} r={shadowR(fitted)} />
-      <group rotation={[0, 0.35 + f * 0.018, 0]} position={[0, solid ? 0 : bob * 2, 0]}><Body fitted={fitted} /></group>
+      <group rotation={[0, 0.35 + f * 0.018, 0]} position={[0, solid ? 0 : bob * 2, 0]}><Body fitted={fitted} roll={f * 0.3} /></group>
     </>
   );
 };

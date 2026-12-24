@@ -1,7 +1,8 @@
 // Forever Evolving Skill: one data-driven composition. A reel is a list of beats in reel.json; no code needed for library beats.
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {Cap, WireStage, tween} from './WireKit';
+import {Cap, WireStage, tween, type SetColours} from './WireKit';
+import {DEPTH} from './Depth';
 import {BEATS} from './Beats';
 import {MY_BEATS} from '../my';
 import {END_CARD_FRAMES, EndCard} from './Brand';
@@ -9,19 +10,22 @@ import {fontFamily} from './Fonts';
 import {IconObj, hasIcon, iconMove} from './Icons';
 import {ModelObj, hasModel, modelMove} from './Models';
 import {SCENE_BEATS} from './Scenes';
-import type {SceneFields} from './scene-rules.mjs';
+import {PLACE_NAMES, type SceneFields} from './scene-rules.mjs';
 
 /** hi: one word of the caption to show in the accent colour */
 export type Sfx = 'whoosh' | 'impact' | 'riser' | 'pop' | 'tap';
 /** sfx: one of the five kit sounds, played at frame sfxAt of the beat (default 0). say: the sentence an AI voice reads for this beat.
- *  show, from, was, labels: what a ready scene shows (scene-rules.mjs says which scene takes which).
+ *  show, from, was, labels, sign: what a ready scene shows (scene-rules.mjs says which scene takes which).
  *  move: what a ready object does. A 3D prop: turn, hop, double, stack, drive. An icon: draw, fly, beat. Left out, the object picks its own. */
-export type ReelBeat = {obj: string; cap: string; sub?: string; hi?: string; frames?: number; yaw?: number; move?: string; sfx?: Sfx; sfxAt?: number; say?: string} & Pick<SceneFields, 'show' | 'from' | 'was' | 'labels'>;
+export type ReelBeat = {obj: string; cap: string; sub?: string; hi?: string; frames?: number; yaw?: number; move?: string; sfx?: Sfx; sfxAt?: number; say?: string} & Pick<SceneFields, 'show' | 'from' | 'was' | 'labels' | 'sign'>;
 /** color: any CSS colour for the lines or solid shapes (default ice white). color2: an optional second brand colour (the floor in the solid
  *  look, the small line under the caption). look: '3d' (camera above, depth) or '2d' (flat, straight-on). title and kind are notes for the
  *  studio scripts (the file name, the kind of reel) and are not drawn. */
-export type ReelProps = {beats: ReelBeat[]; audio?: string; audioVolume?: number; endCard?: boolean; color?: string; color2?: string; look?: '3d' | '2d'; font?: string; style?: 'wire' | 'solid'; sound?: boolean; sfxVolume?: number; music?: 'calm' | 'bright' | 'playful' | 'tender' | 'none' | false; musicVolume?: number; title?: string; kind?: string};
+export type ReelProps = {beats: ReelBeat[]; audio?: string; audioVolume?: number; endCard?: boolean; loop?: boolean; color?: string; color2?: string; look?: '3d' | '2d'; font?: string; style?: 'wire' | 'solid'; sound?: boolean; sfxVolume?: number; music?: 'calm' | 'bright' | 'playful' | 'tender' | 'none' | false; musicVolume?: number; title?: string; kind?: string};
 export const DEFAULT_BEAT = 66;
+/** Every reel loops: after the last beat the picture scrolls on into the opening one, so the replay starts without a jump. "loop": false turns it off. */
+export const LOOP_FRAMES = 12;
+const loops = (p: Pick<ReelProps, 'beats' | 'endCard' | 'loop'>) => p.loop !== false && !p.endCard && p.beats.length > 1;
 /** one component per ready object and move, made once: the same object stays mounted from frame to frame instead of being rebuilt */
 const READY = new Map<string, React.FC<{f: number}>>();
 const ready = (key: string, make: React.FC<{f: number}>) => { if (!READY.has(key)) READY.set(key, make); return READY.get(key)!; };
@@ -30,9 +34,9 @@ const MOVE_PRINCIPLE: Record<string, string> = {turn: 'Solid drawing', hop: 'Squ
 // endCard is off by default: reels carry no watermark. The first beat starts in place so frame 0 is never black.
 
 export const reelFrames = (p: ReelProps) =>
-  p.beats.reduce((n, b) => n + (b.frames ?? DEFAULT_BEAT), 0) + (p.endCard ? END_CARD_FRAMES : 0);
+  p.beats.reduce((n, b) => n + (b.frames ?? DEFAULT_BEAT), 0) + (p.endCard ? END_CARD_FRAMES : loops(p) ? LOOP_FRAMES : 0);
 
-export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCard = false, color, color2, look = '3d', font, style = 'wire', sound = false, sfxVolume = 0.85, music, musicVolume}) => {
+export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCard = false, loop, color, color2, look = '3d', font, style = 'wire', sound = false, sfxVolume = 0.85, music, musicVolume}) => {
   const f = useCurrentFrame();
   const ff = fontFamily(font);
   const solid = style === 'solid';
@@ -43,8 +47,11 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
     if (f < start + n) { idx = i; len = n; break; }
     start += n;
   }
+  // the tail that closes the loop: the last beat is still there, scrolling out while the opening one comes in
+  const tail = idx < 0 && loops({beats, endCard, loop}) ? f - start : -1;
+  if (tail >= 0) { idx = beats.length - 1; len = beats[idx].frames ?? DEFAULT_BEAT; start -= len; }
   // sound = true adds a soft whoosh on every change of beat; a beat's own sfx plays at its sfxAt frame. Effects stay under the voice.
-  const total = reelFrames({beats, endCard});
+  const total = reelFrames({beats, endCard, loop});
   // the piano bed sits under the voice (quieter when there is one) and fades out over the last 24 frames
   let at = 0;
   const cues: {from: number; name: string; vol: number}[] = [];
@@ -68,8 +75,8 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   const resolve = (bt: ReelBeat, first = false) => {
     const scene = Object.prototype.hasOwnProperty.call(SCENE_BEATS, bt.obj) ? SCENE_BEATS[bt.obj] : null;
     if (scene) {
-      const n = bt.frames ?? DEFAULT_BEAT, what = JSON.stringify([bt.show, bt.from, bt.was, bt.labels, bt.cap, bt.hi, bt.sub, n]);
-      return {Obj: ready(`scene:${bt.obj}|${what}|${first}`, (p) => <scene.Obj f={p.f} b={bt} first={first} len={n} />), principle: scene.principle, yaw: scene.yaw};
+      const n = bt.frames ?? DEFAULT_BEAT, what = JSON.stringify([bt.show, bt.from, bt.was, bt.labels, bt.sign, bt.cap, bt.hi, bt.sub, n]);
+      return {Obj: ready(`scene:${bt.obj}|${what}|${first}`, (p) => <scene.Obj f={p.f} b={bt} first={first} len={n} />), principle: scene.principle, yaw: scene.yaw - (DEPTH && !solid && look !== '2d' && ['CountUp', 'Price', 'BigWords'].includes(bt.obj) ? 0.2 : 0)}; // lines: turned a little more, so the sides of the letters show
     }
     const icon = bt.obj.startsWith('icon:') ? bt.obj.slice(5) : null;
     if (icon && !hasIcon(icon)) throw new Error(`No icon called "${icon}". Find one with: node objects.mjs find <word>`);
@@ -87,7 +94,8 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   const entry = resolve(b, idx === 0);
   // The change of beat is one scroll, like a strip of film: the old object and the new one move up together, the same distance
   // at the same speed, always SCROLL units apart. So they never touch or cross, and no frame is ever empty (never a hard cut).
-  const SCROLL = 8;
+  const place = solid && look !== '2d' ? beats.find((x) => PLACE_NAMES.includes(x.obj))?.obj : undefined;
+  const SCROLL = place ? 6.2 : 8; //                        in a place the floor hides what comes from below, so the next object follows closer
   const slide = tween(lf, 0, TRANS, 0, SCROLL, 'slowInOut');
   const layers: {key: string; Obj: React.FC<{f: number}>; y: number; local: number; yaw: number}[] = [];
   if (idx > 0 && lf < TRANS) {
@@ -95,14 +103,21 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
     layers.push({key: `out${idx - 1}`, Obj: pe.Obj, y: slide, local: plen + lf, yaw: (pb.yaw ?? pe.yaw) + (plen + lf) * 0.0025});
   }
   layers.push({key: `in${idx}`, Obj: entry.Obj, y: idx === 0 ? 0 : slide - SCROLL, local: lf, yaw: (b.yaw ?? entry.yaw) + lf * 0.0025});
+  if (tail >= 0) {
+    const go = tween(tail, 0, LOOP_FRAMES, 0, SCROLL, 'slowInOut'), oe = resolve(beats[0], true);
+    layers[layers.length - 1].y = go;
+    layers.push({key: 'loop', Obj: oe.Obj, y: go - SCROLL, local: 0, yaw: beats[0].yaw ?? oe.yaw}); // held on its first frame, which is the next one to play
+  }
   const flat = look === '2d';
+  const words = (bt: ReelBeat) => (SCENE_BEATS[bt.obj]?.ownWords ? '' : bt.cap);
+  let set: SetColours | undefined, ground: React.ReactNode;
   // a beat with the user's own picture keeps the picture's real colours: while it is on screen the lines are drawn in the colour directly
   const ownColours = layers.some((l) => SCENE_BEATS[beats[Number(l.key.replace(/\D/g, ''))].obj]?.ownColours);
   const tint = color && !solid && ownColours ? color : undefined;
   return (
     <AbsoluteFill style={{background: '#000'}}>
       {sound_}
-      <WireStage solid={solid} color={color} color2={color2} flat={flat} font={ff} tint={tint} {...(flat ? {cam: [0, 1.7, 52] as [number, number, number], look: [0, 1.7, 0] as [number, number, number], fov: 11} : {})}>
+      <WireStage solid={solid} set={set} ground={ground} color={set?.ink ?? color} color2={color2} flat={flat} font={ff} tint={tint} {...(flat ? {cam: [0, 1.7, 52] as [number, number, number], look: [0, 1.7, 0] as [number, number, number], fov: 11} : {})}>
         {layers.map((l) => (
           <group key={l.key} position={[0, l.y, 0]} rotation={[0, flat ? 0 : l.yaw, 0]}>
             <l.Obj f={l.local} />
@@ -110,7 +125,10 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
         ))}
       </WireStage>
       {color && !solid && !tint ? <AbsoluteFill style={{background: color, mixBlendMode: 'multiply'}} /> : null}
-      <Cap lf={lf} len={len} text={SCENE_BEATS[b.obj]?.ownWords ? '' : b.cap} sub={b.sub} font={ff} hi={b.hi} accent={color} accent2={color2} first={idx === 0} last={idx === beats.length - 1 && !endCard} />
+      <div style={{opacity: tail < 0 ? 1 : tween(tail, 0, 5, 1, 0)}}>
+        <Cap lf={lf} len={len} text={words(b)} sub={b.sub} font={ff} hi={b.hi} accent={set?.hi ?? color} accent2={set ? undefined : color2} first={idx === 0} last={idx === beats.length - 1 && !endCard} />
+      </div>
+      {tail >= 0 ? <div style={{opacity: tween(tail, 6, LOOP_FRAMES, 0, 1)}}><Cap lf={0} len={DEFAULT_BEAT} text={words(beats[0])} sub={beats[0].sub} font={ff} hi={beats[0].hi} accent={set?.hi ?? color} accent2={set ? undefined : color2} first /></div> : null}
     </AbsoluteFill>
   );
 };

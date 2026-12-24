@@ -89,7 +89,7 @@ export const exists = (obj) => {
   } catch { return true; }
 };
 
-/** which look the user has: solid shows 3D props first; the line looks show icons first and only props that read as outlines */
+/** which look the user has. The sketch look shows icons first, and only props that read as outlines */
 export const lookInUse = () => (readJson(path.join(here, 'profile.json'))?.style === 'solid' ? 'solid' : 'lines');
 
 /** the lines to print for one search */
@@ -122,7 +122,7 @@ export const find = (words, {look = lookInUse(), max = 12} = {}) => {
   const hits = rank(true);
   if (!direct.length && hits.length) out.push(`Nothing is called "${q.join(' ')}". Nearest:`);
   // the scenes come with the line to copy; a word with a number in it is most likely something to count to
-  for (const [name, s] of Object.entries(SCENES)) if (q.some((w) => [w, ...plainForms(w)].some((v) => s.words.split(' ').includes(v)) || name.toLowerCase() === w || (name === 'CountUp' && /\d/.test(w)))) out.push(`${name}  (ready scene: ${s.example})`);
+  for (const [name, s] of Object.entries(SCENES)) if ((solid || !s.solid) && q.some((w) => [w, ...plainForms(w)].some((v) => s.words.split(' ').includes(v)) || name.toLowerCase() === w || (name === 'CountUp' && /\d/.test(w)))) out.push(`${name}  (ready scene: ${s.example})`);
   for (const [name, words2] of Object.entries(BUILT_IN)) if (q.some((w) => words2.split(' ').includes(w) || name.toLowerCase() === w)) out.push(`${name}  (built-in animated beat)`);
   const props = L.models.filter((m) => solid || m.lines !== false).map((m) => [m, score(m.name, m.tags)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).slice(0, 4)
     .map(([m]) => `model:${m.name}  (3D prop: ${m.tags.slice(0, 3).join(', ')}${m.move ? `; moves by itself: ${m.move}` : ''})`);

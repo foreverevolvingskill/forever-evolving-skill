@@ -8,6 +8,8 @@ export const SCENES = {
   Price: {words: 'price sale discount offer deal cheaper reduced cost', example: '{"obj": "Price", "was": "€40", "show": "€25", "cap": "this week"}'},
   LineChart: {words: 'chart graph trend line sales results progress growth', example: '{"obj": "LineChart", "show": [3, 5, 4, 9], "labels": ["Jan", "Dec"], "cap": "sales this year"}'},
 };
+/** the scenes that are a whole place: the reel then happens there from start to end */
+export const PLACE_NAMES = ['Counter', 'Street', 'Room'].filter((p) => p in SCENES);
 export const isScene = (obj) => Object.prototype.hasOwnProperty.call(SCENES, String(obj));
 
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
@@ -76,6 +78,13 @@ export const sceneProblem = (b) => {
     const l = chartLabels(b.labels, pts);
     if (has(b.labels) && l.length !== 2) return `LineChart takes two labels, one for the start and one for the end. Type for example "labels": ["Jan", "Dec"]`;
     if (l.some((x) => x.length > 12)) return `the label "${l.find((x) => x.length > 12)}" is too long. Use 12 letters or fewer, for example "labels": ["Jan", "Dec"]`;
+  }
+  if (PLACE_NAMES.includes(obj)) {
+    const things = (Array.isArray(b.show) ? b.show : [b.show]).filter(has).map(String);
+    if (!things.length || things.length > 4) return `${obj} shows 1 to 4 objects, the most important one first, and this has ${things.length}. Type for example "show": ["model:burger", "model:ketchup"]`;
+    const odd = things.find((t) => !/^(icon|model):\S+$/.test(t) && t !== 'Flower');
+    if (odd) return `${obj} shows ready objects, and "${odd}" is not one. Type its full name, for example "model:burger" or "icon:scissors"`;
+    if (has(b.sign) && String(b.sign).trim().length > 18) return `"${b.sign}" is too long for a sign. Use 18 letters or fewer`;
   }
   return null;
 };

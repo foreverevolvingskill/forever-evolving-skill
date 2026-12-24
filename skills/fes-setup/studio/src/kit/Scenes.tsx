@@ -4,6 +4,7 @@
 import React, {useContext, useMemo} from 'react';
 import * as THREE from 'three';
 import {E, FloorDisc, Ln, LookCtx, TAU, Tube, circlePts, tween, wobble, type V3} from './WireKit';
+import {GoldenBurst} from './Depth';
 import {Letters, capH, emW, reach, shade, useFamily, useLettersReady} from './Letters';
 import {chartLabels, chartPoints, formatCount, parseCount, type SceneFields} from './scene-rules.mjs';
 
@@ -39,6 +40,7 @@ const CountUp: SceneFC = ({f, b, first, len}) => {
       <group position={[0, foot, 0]} scale={[k * (1 + s * 0.35), k * (1 - s), k]}>
         <Letters text={text} size={size} even full={0.1 + 0.9 * tween(f, z - 2, z + 4, 0, 1)} />
       </group>
+      <GoldenBurst f={f - z} y={foot + size * 0.36} />
     </>
   );
 };
@@ -46,12 +48,12 @@ const CountUp: SceneFC = ({f, b, first, len}) => {
 // ---- exaggeration: each word comes in far too big and slams into place; the words already there feel the hit
 export const WORDS_LAND = [8, 15, 22];
 const BigWords: SceneFC = ({f, b, first, len}) => {
-  const {solid, color, flat} = useContext(LookCtx);
+  const {solid, color, flat, set} = useContext(LookCtx);
   const family = useFamily(), ready = useLettersReady();
   const words = String(b.cap ?? '').trim().split(/\s+/).filter(Boolean);
   const plain = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   const his = String(b.hi ?? '').split(/\s+/).map(plain).filter(Boolean);
-  const top = flat ? 4.4 : 3.85, bottom = b.sub ? (flat ? 0 : -0.45) : flat ? -0.95 : -1.45; //   the whole safe box, down to the small line if there is one
+  const top = flat ? 4.4 : 3.85, bottom = set ? 0.12 : b.sub ? (flat ? 0 : -0.45) : flat ? -0.95 : -1.45; //   the whole safe box, down to the small line if there is one
   const key = words.join(' ');
   /** the split into lines that gives the biggest letters; a short line may grow a little so the block fills the frame */
   const rows = useMemo(() => {
@@ -90,7 +92,7 @@ const BigWords: SceneFC = ({f, b, first, len}) => {
           const hi = his.includes(plain(q.w));
           return (
             <group key={q.i} position={[q.x, r.y - jolt, 0]} scale={[huge * (1 + s * 0.3), huge * (1 - s), 1]}>
-              <Letters text={q.w} size={r.size} full={hi || !his.length ? 1 : 0.08} color={solid && his.length && !hi ? '#FFF7E3' : color} deep={0.34} o={first || q.i === 0 ? 1 : tween(ago, -6, -2, 0, 1)} />
+              <Letters text={q.w} size={r.size} full={hi || !his.length ? 1 : 0.08} color={solid && his.length && !hi ? set?.plain ?? '#FFF7E3' : color} deep={0.34} o={first || q.i === 0 ? 1 : tween(ago, -6, -2, 0, 1)} />
             </group>
           );
         }))}
@@ -102,7 +104,7 @@ const BigWords: SceneFC = ({f, b, first, len}) => {
 // ---- anticipation: the pen draws back before it strikes; then the new price shoots up from the floor and pushes the old one out of its way
 export const PRICE_LANDS = 29;
 const Price: SceneFC = ({f, b, first, len}) => {
-  const {solid, color, ink} = useContext(LookCtx);
+  const {set, solid, color, ink} = useContext(LookCtx);
   const family = useFamily(), ready = useLettersReady();
   const old = String(b.was ?? '').trim(), now = String(b.show ?? '').trim();
   // sizes and places from the letters themselves, so the two prices never touch and never leave the safe box
@@ -124,7 +126,7 @@ const Price: SceneFC = ({f, b, first, len}) => {
     <>
       <FloorDisc pulse={f < landed ? 0 : 3 * Math.exp(-0.16 * (f - landed)) * Math.sin(0.45 * (f - landed))} />
       <group position={[-0.12 * lean, y - hit, 0]} rotation={[0, 0, 0.05 * lean]} scale={k}>
-        <Letters text={old} size={so} full={0.06} deep={solid ? 0.16 : 0} color={away > 0 ? shade('#C9D3E6', 1 - 0.45 * away) : '#C9D3E6'} o={solid ? 1 : 1 - 0.35 * away} />
+        <Letters text={old} size={so} full={0.06} deep={solid ? 0.16 : 0} color={set ? set.floor : away > 0 ? shade('#C9D3E6', 1 - 0.45 * away) : '#C9D3E6'} o={solid ? 1 : 1 - 0.35 * away} />
         {cut > 0.03 ? (
           <group position={[0, (so * cap) / 2, 0.1]} rotation={[0, 0, tilt]}>
             <mesh position={[(x1 - half) / 2, 0, 0]} renderOrder={4}><planeGeometry args={[Math.max(0.001, x1 + half), solid ? 0.13 : 0.07]} /><meshBasicMaterial color={solid ? color : ink} toneMapped={false} /></mesh>
@@ -136,6 +138,7 @@ const Price: SceneFC = ({f, b, first, len}) => {
           <Letters text={now} size={sn} full={1} />
         </group>
       ) : null}
+      <GoldenBurst f={f - landed} y={low + sn * 0.36} />
     </>
   );
 };

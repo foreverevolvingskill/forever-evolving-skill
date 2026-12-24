@@ -6,6 +6,7 @@ import {ThreeCanvas} from '@remotion/three';
 import {Line} from '@react-three/drei';
 import * as THREE from 'three';
 import {CAPTION_FONT, fontLoads, loadCaptionFont} from './LocalFont';
+import {DEPTH, Glass} from './Depth';
 
 loadCaptionFont();
 
@@ -15,8 +16,10 @@ export type V3 = [number, number, number];
 
 /** which style the primitives draw in. 'wire' = glowing lines, 'solid' = filled, lit, low-poly objects in the brand colour.
  *  Provided INSIDE the stage, so every beat (yours too) works in both styles without changes.
+ *  set: the colours of the place the reel happens in, when it has one (Place.tsx, solid look only).
  *  flat: seen straight on. ink: the colour lines are drawn in. font: the caption font from the brand kit. */
-export const LookCtx = createContext<{solid: boolean; color: string; color2?: string; flat?: boolean; ink?: string; font?: string}>({solid: false, color: '#F0B93A'});
+export type SetColours = {place: 'Counter' | 'Street' | 'Room'; wall: string; floor: string; ink: string; plain: string; hi: string};
+export const LookCtx = createContext<{set?: SetColours; solid: boolean; color: string; color2?: string; flat?: boolean; ink?: string; font?: string}>({solid: false, color: '#F0B93A'});
 const Mat: React.FC<{color: string; o?: number}> = ({color, o = 1}) => (
   <meshStandardMaterial color={color} flatShading roughness={0.55} metalness={0.05} transparent={o < 1} opacity={o} />
 );
@@ -107,7 +110,7 @@ export const BoxW: React.FC<{size: V3; pos?: V3; rot?: V3; w?: number; o?: numbe
   }, [size[0], size[1], size[2]]);
   const {solid, color} = useContext(LookCtx);
   if (solid) return <mesh position={pos} rotation={rot}><boxGeometry args={size} /><Mat color={color} o={o} /></mesh>;
-  return <group position={pos} rotation={rot}><Ln pts={pts} seg w={w} o={o} /></group>;
+  return <group position={pos} rotation={rot}>{DEPTH && (o ?? 1) >= 0.99 ? <mesh><boxGeometry args={size} /><Glass /></mesh> : null}<Ln pts={pts} seg w={w} o={o} /></group>;
 };
 
 /** sphere drawn as latitude rings + meridians (no triangle diagonals) */
@@ -116,6 +119,7 @@ export const BallW: React.FC<{r?: number; pos?: V3; scale?: V3; w?: number; o?: 
   if (solid) return <mesh position={pos} scale={scale}><icosahedronGeometry args={[r, 1]} /><Mat color={color} o={o} /></mesh>;
   return (
     <group position={pos} scale={scale}>
+      {DEPTH && (o ?? 1) >= 0.99 ? <mesh><sphereGeometry args={[r * 0.985, 28, 20]} /><Glass /></mesh> : null}
       {[-0.55, 0, 0.55].map((k) => <group key={k} position={[0, k * r, 0]}><Ln pts={circlePts(r * Math.sqrt(1 - k * k), 36, 'xz')} w={w} o={o} /></group>)}
       <Ln pts={circlePts(r, 36, 'xy')} w={w} o={o} />
       <Ln pts={circlePts(r, 36, 'yz')} w={w} o={o} />
@@ -124,9 +128,12 @@ export const BallW: React.FC<{r?: number; pos?: V3; scale?: V3; w?: number; o?: 
   );
 };
 
+/** fine marks around the edge of the floor, like a dial: they show how far back the floor goes */
+const FLOOR_MARKS: V3[] = Array.from({length: 72}, (_, i) => { const a = (i / 72) * TAU, r = i % 6 ? 2.08 : 1.9; return [[Math.cos(a) * r, 0, Math.sin(a) * r], [Math.cos(a) * 2.24, 0, Math.sin(a) * 2.24]] as V3[]; }).flat();
 /** the glowing floor disc every object stands on */
 export const FloorDisc: React.FC<{y?: number; pulse?: number}> = ({y = 0, pulse = 0}) => {
-  const {solid, color2} = useContext(LookCtx);
+  const {solid, color2, set} = useContext(LookCtx);
+  if (set) return null; //                                    the place has its own floor
   if (solid) return (
     <group position={[0, y - 0.06, 0]}>
       {/* the second brand colour, when there is one, is the floor */}
@@ -136,6 +143,7 @@ export const FloorDisc: React.FC<{y?: number; pulse?: number}> = ({y = 0, pulse 
   return (
     <group position={[0, y, 0]}>
       {[0.9, 1.4, 1.9, 2.4].map((r, i) => <Ln key={r} pts={circlePts(r + pulse * 0.08 * (i + 1), 64)} w={i === 3 ? 1.6 : 2.2} o={0.9 - i * 0.2} />)}
+      {DEPTH ? <Ln pts={FLOOR_MARKS} seg w={1.4} o={0.42} /> : null}
     </group>
   );
 };
@@ -163,15 +171,19 @@ export const GLOW = glowOf('#FFFFFF');
 // holds the user's own picture cannot be coloured that way, so its lines are tinted here and the picture keeps its real colours.
 // the drawing area ends above the bottom of the frame; fade its lower edge so an object scrolling in appears softly instead of being cut by a straight line
 const STAGE_FADE = 'linear-gradient(to bottom, #000 0%, #000 78%, transparent 95%)';
-export const WireStage: React.FC<{children: React.ReactNode; cam?: V3; look?: V3; fov?: number; solid?: boolean; color?: string; color2?: string; flat?: boolean; tint?: string; font?: string}> = ({children, cam = [0, 3.9, 16.5], look = [0, 1.15, 0], fov = 34, solid = false, color = '#F0B93A', color2, flat, tint, font}) => (
-  <AbsoluteFill style={{background: solid ? 'linear-gradient(180deg, #16253D 0%, #0B111C 70%)' : '#000'}}>
-    <div style={{position: 'absolute', inset: 0, filter: solid ? undefined : tint ? glowOf(tint) : GLOW, transform: 'translateY(-165px) scale(0.86)', transformOrigin: '50% 45%', WebkitMaskImage: STAGE_FADE, maskImage: STAGE_FADE}}>{/* lifted so the subject sits in the upper part of the platform safe box and leaves room for a big caption */}
+// a place fills the whole picture, so its drawing area is the full frame: this lens and the shift in onCreated put every object on exactly the
+// same pixels as the smaller, lifted drawing area of the other looks
+const FULL_FOV = (Math.atan(Math.tan((34 * Math.PI) / 360) / 0.86) * 360) / Math.PI;
+export const WireStage: React.FC<{children: React.ReactNode; cam?: V3; look?: V3; fov?: number; solid?: boolean; color?: string; color2?: string; flat?: boolean; tint?: string; font?: string; set?: SetColours; ground?: React.ReactNode}> = ({children, cam = [0, 3.9, 16.5], look = [0, 1.15, 0], fov = 34, solid = false, color = '#F0B93A', color2, flat, tint, font, set, ground}) => (
+  <AbsoluteFill style={{background: set ? `radial-gradient(circle at 50% 30%, ${set.wall} 0%, ${set.wall} 35%, color-mix(in srgb, ${set.wall} 90%, black) 100%)` : solid ? 'linear-gradient(180deg, #16253D 0%, #0B111C 70%)' : '#000'}}>
+    <div style={{position: 'absolute', inset: 0, filter: solid ? undefined : tint ? glowOf(tint) : GLOW, ...(set ? {} : {transform: 'translateY(-165px) scale(0.86)', transformOrigin: '50% 45%', WebkitMaskImage: STAGE_FADE, maskImage: STAGE_FADE})}}>{/* lifted so the subject sits in the upper part of the platform safe box and leaves room for a big caption */}
       <ThreeCanvas width={1080} height={1920} gl={{alpha: true, antialias: true, preserveDrawingBuffer: true}}
-        camera={{position: cam, fov, near: 0.1, far: 120}}
-        onCreated={({camera, gl}) => { camera.lookAt(...look); gl.setClearColor(0x000000, 0); }}
+        camera={{position: cam, fov: set ? FULL_FOV : fov, near: 0.1, far: 120}}
+        onCreated={({camera, gl}) => { camera.lookAt(...look); if (set) (camera as THREE.PerspectiveCamera).setViewOffset(1080, 1920, 0, 178.4, 1080, 1920); gl.setClearColor(0x000000, 0); }}
         style={{position: 'absolute', inset: 0}}>
-        <LookCtx.Provider value={{solid, color, color2, flat, font, ink: tint ? `rgb(${times(rgb(WIRE), rgb(tint)).join(',')})` : WIRE}}>
-          {solid ? (<><ambientLight intensity={0.85} /><directionalLight position={[5, 9, 7]} intensity={2.1} /><directionalLight position={[-6, 3, -4]} intensity={0.5} color="#9FC3FF" /></>) : null}
+        <LookCtx.Provider value={{set, solid, color, color2, flat, font, ink: tint ? `rgb(${times(rgb(WIRE), rgb(tint)).join(',')})` : WIRE}}>
+          {solid ? (<><ambientLight intensity={0.85} /><directionalLight position={[5, 9, 7]} intensity={2.1} /><directionalLight position={[-6, 3, -4]} intensity={0.5} color="#9FC3FF" /></>) : (<><ambientLight intensity={0.16} /><directionalLight position={[6, 7, 5]} intensity={2.1} /><directionalLight position={[-7, 2, 3]} intensity={0.3} /></>)}
+          {ground}
           {children}
         </LookCtx.Provider>
       </ThreeCanvas>
