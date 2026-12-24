@@ -2,6 +2,9 @@
 
 Newest first.
 
+## 1.3.2
+- No change you can see. The version number stays in step with premium.
+
 ## 1.3.1
 - Cars drive in, straight ahead, and stop.
 

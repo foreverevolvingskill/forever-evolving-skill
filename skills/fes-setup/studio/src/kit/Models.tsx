@@ -257,10 +257,12 @@ const Stack: React.FC<{fitted: Fitted; f: number; cuts?: number[]}> = ({fitted, 
 
 // ---- drive: secondary action. The wheels turn, the body rides on its springs and dips once as if braking.
 // It always drives straight ahead, never round: on a road it keeps to the road and the street goes by; anywhere else it drives in from the left and stops.
+/** how far the whole beat is slid sideways right now, so a car's wheels turn on the way in and out too */
+export const ShiftCtx = React.createContext(0);
 const AHEAD = 1.2; //                                             three quarters to the right, so the front can be seen
 const Drive: React.FC<{fitted: Fitted; f: number; first?: boolean; road?: boolean}> = ({fitted, f, first, road}) => {
-  const {solid} = useContext(LookCtx);
-  const go = road ? 0 : (first ? 0 : tween(f, 0, 30, -2.4, 0, 'slowOut')) + 0.004 * f, roll = road ? f * 0.3 : go / 0.42; // the wheels turn as far as the car has moved
+  const {solid} = useContext(LookCtx), shift = useContext(ShiftCtx);
+  const go = road ? 0 : (first ? 0 : tween(f, 0, 30, -2.4, 0, 'slowOut')) + 0.004 * f, roll = road ? f * 0.3 : (go + shift) / 0.42; // the wheels turn as far as the car has moved
   const bob = 0.012 * Math.sin(f * 0.9), dip = road || first ? 0 : wobble(f, 24, -0.05, 0.07, 0.4), yaw = road ? Math.PI / 2 : AHEAD;
   for (const w of fitted.wheels) w.rotation.x = w.userData.rest.rx + roll;
   for (const b of fitted.body) { b.position.y = b.userData.rest.y + bob * 0.35; b.rotation.x = b.userData.rest.rx + dip; }

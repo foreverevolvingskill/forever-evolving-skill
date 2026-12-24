@@ -8,7 +8,7 @@ import {MY_BEATS} from '../my';
 import {END_CARD_FRAMES, EndCard} from './Brand';
 import {fontFamily} from './Fonts';
 import {IconObj, hasIcon, iconMove} from './Icons';
-import {ModelObj, hasModel, modelMove} from './Models';
+import {ModelObj, ShiftCtx, hasModel, modelMove} from './Models';
 import {SCENE_BEATS} from './Scenes';
 import {PLACE_NAMES, type SceneFields} from './scene-rules.mjs';
 
@@ -93,21 +93,28 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   };
   const entry = resolve(b, idx === 0);
   // The change of beat is one scroll, like a strip of film: the old object and the new one move up together, the same distance
-  // at the same speed, always SCROLL units apart. So they never touch or cross, and no frame is ever empty (never a hard cut).
+  // at the same speed, always the same distance apart. So they never touch or cross, and no frame is ever empty (never a hard cut).
+  // In a place the floor is solid, so nothing may come up through it: there the strip runs sideways along the floor. A car always
+  // leaves and arrives driving forwards (to the right); a street is wider than the picture, so it needs a longer way out.
   const place = solid && look !== '2d' ? beats.find((x) => PLACE_NAMES.includes(x.obj))?.obj : undefined;
-  const SCROLL = place ? 6.2 : 8; //                        in a place the floor hides what comes from below, so the next object follows closer
-  const slide = tween(lf, 0, TRANS, 0, SCROLL, 'slowInOut');
+  const isCar = (bt: ReelBeat) => bt.obj.startsWith('model:') && modelMove(bt.obj.slice(6), bt.move) === 'drive';
+  const change = (a: ReelBeat, z: ReelBeat, at: number, n: number): {out: [number, number]; inn: [number, number]} => {
+    const far = !place ? 8 : [a.obj, z.obj].includes('Street') ? 12 : 7, s = tween(at, 0, n, 0, far, 'slowInOut');
+    if (!place) return {out: [0, s], inn: [0, s - far]};
+    const way = isCar(a) || isCar(z) ? 1 : -1;
+    return {out: [way * s, 0], inn: [way * (s - far), 0]};
+  };
   const drift = (o: string, f: number) => (o === 'Street' ? 0 : f * 0.0025); // everything turns very slowly, except a street: its road stays level
-  const layers: {key: string; Obj: React.FC<{f: number}>; y: number; local: number; yaw: number}[] = [];
+  const layers: {key: string; Obj: React.FC<{f: number}>; at: [number, number]; local: number; yaw: number}[] = [];
   if (idx > 0 && lf < TRANS) {
     const pb = beats[idx - 1], pe = resolve(pb, idx - 1 === 0), plen = pb.frames ?? DEFAULT_BEAT;
-    layers.push({key: `out${idx - 1}`, Obj: pe.Obj, y: slide, local: plen + lf, yaw: (pb.yaw ?? pe.yaw) + drift(pb.obj, plen + lf)});
+    layers.push({key: `out${idx - 1}`, Obj: pe.Obj, at: change(pb, b, lf, TRANS).out, local: plen + lf, yaw: (pb.yaw ?? pe.yaw) + drift(pb.obj, plen + lf)});
   }
-  layers.push({key: `in${idx}`, Obj: entry.Obj, y: idx === 0 ? 0 : slide - SCROLL, local: lf, yaw: (b.yaw ?? entry.yaw) + drift(b.obj, lf)});
+  layers.push({key: `in${idx}`, Obj: entry.Obj, at: idx === 0 ? [0, 0] : change(beats[idx - 1], b, lf, TRANS).inn, local: lf, yaw: (b.yaw ?? entry.yaw) + drift(b.obj, lf)});
   if (tail >= 0) {
-    const go = tween(tail, 0, LOOP_FRAMES, 0, SCROLL, 'slowInOut'), oe = resolve(beats[0], true);
-    layers[layers.length - 1].y = go;
-    layers.push({key: 'loop', Obj: oe.Obj, y: go - SCROLL, local: 0, yaw: beats[0].yaw ?? oe.yaw}); // held on its first frame, which is the next one to play
+    const go = change(b, beats[0], tail, LOOP_FRAMES), oe = resolve(beats[0], true);
+    layers[layers.length - 1].at = go.out;
+    layers.push({key: 'loop', Obj: oe.Obj, at: go.inn, local: 0, yaw: beats[0].yaw ?? oe.yaw}); // held on its first frame, which is the next one to play
   }
   const flat = look === '2d';
   const words = (bt: ReelBeat) => (SCENE_BEATS[bt.obj]?.ownWords ? '' : bt.cap);
@@ -120,8 +127,8 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
       {sound_}
       <WireStage solid={solid} set={set} ground={ground} color={set?.ink ?? color} color2={color2} flat={flat} font={ff} tint={tint} {...(flat ? {cam: [0, 1.7, 52] as [number, number, number], look: [0, 1.7, 0] as [number, number, number], fov: 11} : {})}>
         {layers.map((l) => (
-          <group key={l.key} position={[0, l.y, 0]} rotation={[0, flat ? 0 : l.yaw, 0]}>
-            <l.Obj f={l.local} />
+          <group key={l.key} position={[l.at[0], l.at[1], 0]} rotation={[0, flat ? 0 : l.yaw, 0]}>
+            <ShiftCtx.Provider value={l.at[0]}><l.Obj f={l.local} /></ShiftCtx.Provider>
           </group>
         ))}
       </WireStage>
