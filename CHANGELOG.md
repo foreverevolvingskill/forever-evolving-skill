@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.4.0
+- Four new scenes that tell the story of a small shop: `Shop` (your shop front with your name on it and a cat in the window), `Bouquet` (flowers spring out of the paper and a bow ties itself), `Delivery` (a rider on a bike) and `Order` (a hand taps the button on a phone).
+- They work for any shop: name the icons of what you sell.
+
 ## 1.3.2
 - No change you can see. The version number stays in step with premium.
 

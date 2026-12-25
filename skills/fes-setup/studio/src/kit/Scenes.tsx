@@ -7,6 +7,7 @@ import {E, FloorDisc, Ln, LookCtx, TAU, Tube, circlePts, tween, wobble, type V3}
 import {GoldenBurst} from './Depth';
 import {Letters, capH, emW, reach, shade, useFamily, useLettersReady} from './Letters';
 import {chartLabels, chartPoints, formatCount, parseCount, type SceneFields} from './scene-rules.mjs';
+import {SketchBouquet, SketchDelivery, SketchOrder, SketchShop} from './Sketch';
 
 /** b: the beat as written in reel.json. first: it opens the reel, so frame 0 already shows it. len: the beat's length in frames */
 export type SceneFC = React.FC<{f: number; b: SceneFields & {hi?: string; sub?: string}; first: boolean; len: number}>;
@@ -191,4 +192,8 @@ export const SCENE_BEATS: Record<string, {Obj: SceneFC; principle: string; yaw: 
   BigWords: {Obj: BigWords, principle: 'Exaggeration', yaw: -0.1, ownWords: true},
   Price: {Obj: Price, principle: 'Anticipation', yaw: -0.14},
   LineChart: {Obj: LineChart, principle: 'Staging', yaw: -0.08},
+  Shop: {Obj: SketchShop, principle: 'Secondary action', yaw: 0},
+  Bouquet: {Obj: SketchBouquet, principle: 'Slow in, slow out', yaw: 0},
+  Delivery: {Obj: SketchDelivery, principle: 'Follow-through', yaw: 0},
+  Order: {Obj: SketchOrder, principle: 'Anticipation', yaw: 0},
 };

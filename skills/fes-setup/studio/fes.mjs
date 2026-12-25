@@ -100,6 +100,10 @@ const loadReel = async () => {
     if (!exists(b.obj)) fixes.push(`beat ${i + 1}: there is no object called "${b.obj}". Find one with: node fes.mjs plan <word>`);
     else if (moveProblem(b.obj, b.move)) fixes.push(`beat ${i + 1}: ${moveProblem(b.obj, b.move)}`);
     else if (sceneProblem(b)) fixes.push(`beat ${i + 1}: ${sceneProblem(b)}`);
+    if (['Shop', 'Delivery', 'Order'].includes(b.obj)) for (const t of [b.show ?? []].flat().map(String)) { //  the little scenes: flowers, or ready objects
+      if (!['Bouquet', 'Flower'].includes(t) && !exists(t)) fixes.push(`beat ${i + 1}: there is no object called "${t}". Find one with: node fes.mjs plan <word>`);
+      else if (reel.style !== 'solid' && t.startsWith('model:')) fixes.push(`beat ${i + 1}: in the glowing-line look ${b.obj} draws icons, and "${t}" is a 3D prop. Pick an icon with: node fes.mjs plan ${t.slice(6)}`);
+    }
     const cap = String(b.cap ?? '');
     if (!cap.trim()) fixes.push(`beat ${i + 1}: the caption is empty`);
     else if (cap.length > 40) fixes.push(`beat ${i + 1}: the caption "${cap}" is too long to read in two seconds. Use 1 to 3 words.`);
@@ -210,6 +214,7 @@ if (cmd === 'setup') {
   for (const j of rows) say(`  ${j.at}  opens with ${j.objects[0]} "${j.opens}"  |  ${j.objects.join(' > ')}  |  music ${j.music ?? 'none'}`);
   for (const w of words()) { say(`== ${w}`); for (const l of find(w.split(/\s+/), {max: 6})) say(`  ${l}`); }
   say('scenes that show something of their own: CountUp (a number), BigWords (1 to 3 huge words), Price (old and new), LineChart (numbers).');
+  say(`  the little scenes of a business: Shop (its front, with "sign" and "board"), Bouquet (flowers), Delivery (on its way)${profile.style === 'solid' ? '' : ', Order (a hand taps the button)'}. "show": ["Bouquet"] or icons of what they sell.`);
   say('moves: add "move" to a beat so its object does something. 3D prop: hop, double, stack, drive. Icon: fly, beat.');
   bar('reel', 1, 3, 'planned');
 } else if (cmd === 'sheet') {

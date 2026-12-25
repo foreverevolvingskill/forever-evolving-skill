@@ -63,8 +63,14 @@ Some objects move by themselves with no `"move"`: a car drives, the burger stack
 | "just say OPEN LATE, huge" | `{"obj": "BigWords", "cap": "Open late", "hi": "late"}` 1 to 3 words fill the frame; the caption is the picture |
 | "it was 40, now it's 25" | `{"obj": "Price", "was": "€40", "show": "€25", "cap": "this week"}` the old price is struck out |
 | "sales went from 3 to 9" | `{"obj": "LineChart", "show": [3, 5, 4, 9], "labels": ["Jan", "Dec"], "cap": "sales this year"}` 2 to 12 numbers; without `labels` the first and last number are shown |
+| "my flower shop", "come to our bakery", any shop with a front | `{"obj": "Shop", "show": ["Bouquet"], "sign": "Bloom", "cap": "fresh flowers"}` their shop front. `show`: `"Bouquet"` for a florist, or 1 to 4 icons of what they sell |
+| "bouquets from $20", flowers, a gift | `{"obj": "Bouquet", "cap": "bouquets from $20"}` flowers spring out of the paper and a bow ties itself |
+| "sent today", "we deliver" | `{"obj": "Delivery", "show": ["Bouquet"], "cap": "sent today"}` a rider on a bike with the order in the basket |
+| "order online" | `{"obj": "Order", "show": ["Bouquet"], "cap": "order online"}` a hand taps the button on a phone |
 
 Only use numbers and prices they gave you; never fill in points of a chart they did not say. With only two known values, give two. Scenes take no `move`, and at most three of them belong in one reel.
+
+**A small shop, told in four pictures.** For a shop with a front, `Shop`, `Bouquet`, `Delivery` and `Order` may all be in one reel: they are one story, from the door to the customer. Give each one 84 to 96 `frames`, because a lot happens in them. `sign` is the name of the business. If they told you no name, leave `sign` out.
 
 Write `fes-studio/reel.json`:
 

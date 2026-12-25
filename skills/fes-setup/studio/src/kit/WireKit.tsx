@@ -18,7 +18,7 @@ export type V3 = [number, number, number];
  *  Provided INSIDE the stage, so every beat (yours too) works in both styles without changes.
  *  set: the colours of the place the reel happens in, when it has one (Place.tsx, solid look only).
  *  flat: seen straight on. ink: the colour lines are drawn in. font: the caption font from the brand kit. */
-export type SetColours = {place: 'Counter' | 'Street' | 'Room'; wall: string; floor: string; ink: string; plain: string; hi: string};
+export type SetColours = {place: 'Counter' | 'Street' | 'Room' | 'Shop'; wall: string; floor: string; ink: string; plain: string; hi: string};
 export const LookCtx = createContext<{set?: SetColours; solid: boolean; color: string; color2?: string; flat?: boolean; ink?: string; font?: string}>({solid: false, color: '#F0B93A'});
 const Mat: React.FC<{color: string; o?: number}> = ({color, o = 1}) => (
   <meshStandardMaterial color={color} flatShading roughness={0.55} metalness={0.05} transparent={o < 1} opacity={o} />
@@ -173,10 +173,10 @@ export const GLOW = glowOf('#FFFFFF');
 const STAGE_FADE = 'linear-gradient(to bottom, #000 0%, #000 78%, transparent 95%)';
 // a place fills the whole picture, so its drawing area is the full frame: this lens and the shift in onCreated put every object on exactly the
 // same pixels as the smaller, lifted drawing area of the other looks
-const FULL_FOV = (Math.atan(Math.tan((34 * Math.PI) / 360) / 0.86) * 360) / Math.PI;
+export const FULL_FOV = (Math.atan(Math.tan((34 * Math.PI) / 360) / 0.86) * 360) / Math.PI;
 export const WireStage: React.FC<{children: React.ReactNode; cam?: V3; look?: V3; fov?: number; solid?: boolean; color?: string; color2?: string; flat?: boolean; tint?: string; font?: string; set?: SetColours; ground?: React.ReactNode}> = ({children, cam = [0, 3.9, 16.5], look = [0, 1.15, 0], fov = 34, solid = false, color = '#F0B93A', color2, flat, tint, font, set, ground}) => (
   <AbsoluteFill style={{background: set ? `radial-gradient(circle at 50% 30%, ${set.wall} 0%, ${set.wall} 35%, color-mix(in srgb, ${set.wall} 90%, black) 100%)` : solid ? 'linear-gradient(180deg, #16253D 0%, #0B111C 70%)' : '#000'}}>
-    <div style={{position: 'absolute', inset: 0, filter: solid ? undefined : tint ? glowOf(tint) : GLOW, ...(set ? {} : {transform: 'translateY(-165px) scale(0.86)', transformOrigin: '50% 45%', WebkitMaskImage: STAGE_FADE, maskImage: STAGE_FADE})}}>{/* lifted so the subject sits in the upper part of the platform safe box and leaves room for a big caption */}
+    <div style={{position: 'absolute', inset: 0, filter: solid ? undefined : tint ? glowOf(tint) : GLOW, ...(set ? {} : {transform: 'translateY(-165px) scale(0.86)', transformOrigin: '50% 45%', maskImage: `${STAGE_FADE}, linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%)`, maskComposite: 'intersect'})}}>{/* lifted so the subject sits in the upper part of the platform safe box and leaves room for a big caption */}
       <ThreeCanvas width={1080} height={1920} gl={{alpha: true, antialias: true, preserveDrawingBuffer: true}}
         camera={{position: cam, fov: set ? FULL_FOV : fov, near: 0.1, far: 120}}
         onCreated={({camera, gl}) => { camera.lookAt(...look); if (set) (camera as THREE.PerspectiveCamera).setViewOffset(1080, 1920, 0, 178.4, 1080, 1920); gl.setClearColor(0x000000, 0); }}

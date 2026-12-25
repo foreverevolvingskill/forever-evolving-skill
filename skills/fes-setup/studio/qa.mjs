@@ -32,7 +32,7 @@ if (!n) { console.log('[fix] could not read the picture'); process.exit(1); }
 const at = (f, x, y) => raw[f * W * H + y * W + x];
 const maxOf = (f) => { let m = 0; for (let i = f * W * H, e = i + W * H; i < e; i++) if (raw[i] > m) m = raw[i]; return m; };
 let reel = {}; try { reel = JSON.parse(fs.readFileSync(path.join(here, 'reel.json'), 'utf8')); } catch { /* no reel.json: check the picture alone */ }
-const beats = Array.isArray(reel.beats) ? reel.beats : [], place = reel.style === 'solid' && beats.some((b) => ['Counter', 'Street', 'Room'].includes(b.obj));
+const beats = Array.isArray(reel.beats) ? reel.beats : [], place = reel.style === 'solid' && beats.some((b) => ['Counter', 'Street', 'Room', 'Shop', 'Bouquet', 'Delivery'].includes(b.obj));
 const sec = (f) => (f / fps).toFixed(1);
 
 /** in a place the wall is never dark: something must stand out against it, above the floor */

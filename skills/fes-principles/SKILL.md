@@ -24,6 +24,10 @@ Before writing or changing any motion, read `craft.md` (next to this file): the 
 | `BigWords` | Exaggeration | words come in far too big and slam into place |
 | `Price` | Anticipation | the pen draws back, strikes the old price, and the new one pushes it away |
 | `LineChart` | Staging | one line draws itself; only the leading dot asks for attention |
+| `Shop` | Secondary action | flowers spring up in front of the shop while the awning ripplesand a cat watches a bee |
+| `Bouquet` | Slow in, slow out | flowers rush out of the paper and settle; the bow ties last |
+| `Delivery` | Follow-through | the bike moves first, the flowers on it swing after it |
+| `Order` | Anticipation | a hand comes in, draws back and taps; the phone answers |
 
 ## The object library
 
@@ -54,6 +58,7 @@ A principle is also a meaning. Pick the object by what the beat has to say:
 | one line that must land | `BigWords` |
 | a lower price | `Price` |
 | change over time | `LineChart` |
+| a shop, what it sells, how it gets to you | `Shop`, `Bouquet`, `Delivery`, `Order` |
 
 ## Look rules (glowing lines)
 

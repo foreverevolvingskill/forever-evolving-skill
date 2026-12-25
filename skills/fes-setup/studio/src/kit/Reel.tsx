@@ -17,7 +17,7 @@ export type Sfx = 'whoosh' | 'impact' | 'riser' | 'pop' | 'tap';
 /** sfx: one of the five kit sounds, played at frame sfxAt of the beat (default 0). say: the sentence an AI voice reads for this beat.
  *  show, from, was, labels, sign: what a ready scene shows (scene-rules.mjs says which scene takes which).
  *  move: what a ready object does. A 3D prop: turn, hop, double, stack, drive. An icon: draw, fly, beat. Left out, the object picks its own. */
-export type ReelBeat = {obj: string; cap: string; sub?: string; hi?: string; frames?: number; yaw?: number; move?: string; sfx?: Sfx; sfxAt?: number; say?: string} & Pick<SceneFields, 'show' | 'from' | 'was' | 'labels' | 'sign'>;
+export type ReelBeat = {obj: string; cap: string; sub?: string; hi?: string; frames?: number; yaw?: number; move?: string; sfx?: Sfx; sfxAt?: number; say?: string} & Pick<SceneFields, 'show' | 'from' | 'was' | 'labels' | 'sign' | 'board'>;
 /** color: any CSS colour for the lines or solid shapes (default ice white). color2: an optional second brand colour (the floor in the solid
  *  look, the small line under the caption). look: '3d' (camera above, depth) or '2d' (flat, straight-on). title and kind are notes for the
  *  studio scripts (the file name, the kind of reel) and are not drawn. */
@@ -75,7 +75,7 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   const resolve = (bt: ReelBeat, first = false) => {
     const scene = Object.prototype.hasOwnProperty.call(SCENE_BEATS, bt.obj) ? SCENE_BEATS[bt.obj] : null;
     if (scene) {
-      const n = bt.frames ?? DEFAULT_BEAT, what = JSON.stringify([bt.show, bt.from, bt.was, bt.labels, bt.sign, bt.cap, bt.hi, bt.sub, n]);
+      const n = bt.frames ?? DEFAULT_BEAT, what = JSON.stringify([bt.show, bt.from, bt.was, bt.labels, bt.sign, bt.board, bt.cap, bt.hi, bt.sub, n]);
       return {Obj: ready(`scene:${bt.obj}|${what}|${first}`, (p) => <scene.Obj f={p.f} b={bt} first={first} len={n} />), principle: scene.principle, yaw: scene.yaw - (DEPTH && !solid && look !== '2d' && ['CountUp', 'Price', 'BigWords'].includes(bt.obj) ? 0.2 : 0)}; // lines: turned a little more, so the sides of the letters show
     }
     const icon = bt.obj.startsWith('icon:') ? bt.obj.slice(5) : null;
@@ -96,7 +96,7 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   // at the same speed, always the same distance apart. So they never touch or cross, and no frame is ever empty (never a hard cut).
   // In a place the floor is solid, so nothing may come up through it: there the strip runs sideways along the floor. A car always
   // leaves and arrives driving forwards (to the right); a street is wider than the picture, so it needs a longer way out.
-  const place = solid && look !== '2d' ? beats.find((x) => PLACE_NAMES.includes(x.obj))?.obj : undefined;
+  let place = solid && look !== '2d' ? beats.find((x) => PLACE_NAMES.includes(x.obj))?.obj : undefined;
   const isCar = (bt: ReelBeat) => bt.obj.startsWith('model:') && modelMove(bt.obj.slice(6), bt.move) === 'drive';
   const change = (a: ReelBeat, z: ReelBeat, at: number, n: number): {out: [number, number]; inn: [number, number]} => {
     const far = !place ? 8 : [a.obj, z.obj].includes('Street') ? 12 : 7, s = tween(at, 0, n, 0, far, 'slowInOut');
@@ -104,7 +104,7 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
     const way = isCar(a) || isCar(z) ? 1 : -1;
     return {out: [way * s, 0], inn: [way * (s - far), 0]};
   };
-  const drift = (o: string, f: number) => (o === 'Street' ? 0 : f * 0.0025); // everything turns very slowly, except a street: its road stays level
+  const drift = (o: string, f: number) => (['Street', 'Shop', 'Bouquet', 'Delivery', 'Order'].includes(o) ? 0 : f * 0.0025); // everything turns very slowly, except a street, whose road stays level, and the drawn scenes, which are flat
   const layers: {key: string; Obj: React.FC<{f: number}>; at: [number, number]; local: number; yaw: number}[] = [];
   if (idx > 0 && lf < TRANS) {
     const pb = beats[idx - 1], pe = resolve(pb, idx - 1 === 0), plen = pb.frames ?? DEFAULT_BEAT;
@@ -122,16 +122,17 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
   // a beat with the user's own picture keeps the picture's real colours: while it is on screen the lines are drawn in the colour directly
   const ownColours = layers.some((l) => SCENE_BEATS[beats[Number(l.key.replace(/\D/g, ''))].obj]?.ownColours);
   const tint = color && !solid && ownColours ? color : undefined;
+  let stage: React.ReactNode = null;
   return (
     <AbsoluteFill style={{background: '#000'}}>
       {sound_}
-      <WireStage solid={solid} set={set} ground={ground} color={set?.ink ?? color} color2={color2} flat={flat} font={ff} tint={tint} {...(flat ? {cam: [0, 1.7, 52] as [number, number, number], look: [0, 1.7, 0] as [number, number, number], fov: 11} : {})}>
+      {stage ?? <WireStage solid={solid} set={set} ground={ground} color={set?.ink ?? color} color2={color2} flat={flat} font={ff} tint={tint} {...(flat ? {cam: [0, 1.7, 52] as [number, number, number], look: [0, 1.7, 0] as [number, number, number], fov: 11} : {})}>
         {layers.map((l) => (
           <group key={l.key} position={[l.at[0], l.at[1], 0]} rotation={[0, flat ? 0 : l.yaw, 0]}>
             <ShiftCtx.Provider value={l.at[0]}><l.Obj f={l.local} /></ShiftCtx.Provider>
           </group>
         ))}
-      </WireStage>
+      </WireStage>}
       {color && !solid && !tint ? <AbsoluteFill style={{background: color, mixBlendMode: 'multiply'}} /> : null}
       <div style={{opacity: tail < 0 ? 1 : tween(tail, 0, 5, 1, 0)}}>
         <Cap lf={lf} len={len} text={words(b)} sub={b.sub} font={ff} hi={b.hi} accent={set?.hi ?? color} accent2={set ? undefined : color2} first={idx === 0} last={idx === beats.length - 1 && !endCard} />

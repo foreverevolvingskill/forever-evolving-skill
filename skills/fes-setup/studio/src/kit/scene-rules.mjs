@@ -7,6 +7,10 @@ export const SCENES = {
   BigWords: {words: 'words word text title headline statement slogan', example: '{"obj": "BigWords", "cap": "Open late", "hi": "late"}'},
   Price: {words: 'price sale discount offer deal cheaper reduced cost', example: '{"obj": "Price", "was": "€40", "show": "€25", "cap": "this week"}'},
   LineChart: {words: 'chart graph trend line sales results progress growth', example: '{"obj": "LineChart", "show": [3, 5, 4, 9], "labels": ["Jan", "Dec"], "cap": "sales this year"}'},
+  Shop: {words: 'shop store front florist flower flowers boutique bakery market window open local business place', example: '{"obj": "Shop", "show": ["Bouquet"], "sign": "Bloom", "cap": "fresh flowers"}'},
+  Bouquet: {words: 'bouquet flower flowers florist roses rose bunch gift wedding valentine', example: '{"obj": "Bouquet", "cap": "bouquets from $20"}'},
+  Delivery: {words: 'delivery deliver delivered sent send courier shipping bike van today', example: '{"obj": "Delivery", "show": ["Bouquet"], "cap": "sent today"}'},
+  Order: {lines: true, words: 'order online buy tap click book website app button', example: '{"obj": "Order", "show": ["Bouquet"], "cap": "order online"}'},
 };
 /** the scenes that are a whole place: the reel then happens there from start to end */
 export const PLACE_NAMES = ['Counter', 'Street', 'Room'].filter((p) => p in SCENES);
@@ -79,7 +83,14 @@ export const sceneProblem = (b) => {
     if (has(b.labels) && l.length !== 2) return `LineChart takes two labels, one for the start and one for the end. Type for example "labels": ["Jan", "Dec"]`;
     if (l.some((x) => x.length > 12)) return `the label "${l.find((x) => x.length > 12)}" is too long. Use 12 letters or fewer, for example "labels": ["Jan", "Dec"]`;
   }
-  if (PLACE_NAMES.includes(obj)) {
+  if (['Shop', 'Delivery', 'Order'].includes(obj)) {
+    const things = (Array.isArray(b.show) ? b.show : [b.show]).filter(has).map(String);
+    const odd = things.find((t) => !/^(icon|model):\S+$/.test(t) && t !== 'Bouquet' && t !== 'Flower');
+    if (odd) return `${obj} shows flowers ("Bouquet") or ready objects, and "${odd}" is not one. Type for example "show": ["Bouquet"] or "show": ["icon:coffee"]`;
+    if (things.length > 4) return `${obj} shows 1 to 4 objects, and this has ${things.length}. Keep the most important ones`;
+    if (has(b.sign) && String(b.sign).trim().length > 18) return `"${b.sign}" is too long for a sign. Use 18 letters or fewer`;
+    if (has(b.board) && String(b.board).trim().length > 24) return `"${b.board}" is too long for the price board. Type for example "board": "$20 a bouquet"`;
+  } else if (PLACE_NAMES.includes(obj)) {
     const things = (Array.isArray(b.show) ? b.show : [b.show]).filter(has).map(String);
     if (!things.length || things.length > 4) return `${obj} shows 1 to 4 objects, the most important one first, and this has ${things.length}. Type for example "show": ["model:burger", "model:ketchup"]`;
     const odd = things.find((t) => !/^(icon|model):\S+$/.test(t) && t !== 'Flower');
