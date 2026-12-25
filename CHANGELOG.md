@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.5.0
+- Three more small businesses can tell their story. A burger place: the bar, a burger that drops together layer by layer, and a hand that strikes the old price on a chalkboard. A taxi: the airport pick-up, the ride through the city and a meter that locks your price. A furniture shop: the showroom, a sofa with a sleeping cat, and two movers who carry it in.
+- New scenes: `Burger`, `Board`, `Sofa`, `Airport`, `Ride` and `Meter`. `Shop`, `Delivery` and `Order` now draw what you sell.
+
 ## 1.4.0
 - A second way to install: besides uploading it under Plugins, you can also put the zip in a new folder, open the folder in Claude and say "install the skill in this folder".
 - Four new scenes that tell the story of a small shop: `Shop` (your shop front with your name on it and a cat in the window), `Bouquet` (flowers spring out of the paper and a bow ties itself), `Delivery` (a rider on a bike) and `Order` (a hand taps the button on a phone).

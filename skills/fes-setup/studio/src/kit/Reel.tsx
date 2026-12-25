@@ -104,7 +104,7 @@ export const Reel: React.FC<ReelProps> = ({beats, audio, audioVolume = 1, endCar
     const way = isCar(a) || isCar(z) ? 1 : -1;
     return {out: [way * s, 0], inn: [way * (s - far), 0]};
   };
-  const drift = (o: string, f: number) => (['Street', 'Shop', 'Bouquet', 'Delivery', 'Order'].includes(o) ? 0 : f * 0.0025); // everything turns very slowly, except a street, whose road stays level, and the drawn scenes, which are flat
+  const drift = (o: string, f: number) => (o === 'Street' || SCENE_BEATS[o]?.drawn ? 0 : f * 0.0025); // everything turns very slowly, except a street, whose road stays level, and the drawn scenes, which are flat
   const layers: {key: string; Obj: React.FC<{f: number}>; at: [number, number]; local: number; yaw: number}[] = [];
   if (idx > 0 && lf < TRANS) {
     const pb = beats[idx - 1], pe = resolve(pb, idx - 1 === 0), plen = pb.frames ?? DEFAULT_BEAT;

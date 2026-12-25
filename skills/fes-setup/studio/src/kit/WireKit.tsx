@@ -19,7 +19,7 @@ export type V3 = [number, number, number];
  *  set: the colours of the place the reel happens in, when it has one (Place.tsx, solid look only).
  *  flat: seen straight on. ink: the colour lines are drawn in. font: the caption font from the brand kit. */
 export type SetColours = {place: 'Counter' | 'Street' | 'Room' | 'Shop'; wall: string; floor: string; ink: string; plain: string; hi: string};
-export const LookCtx = createContext<{set?: SetColours; solid: boolean; color: string; color2?: string; flat?: boolean; ink?: string; font?: string}>({solid: false, color: '#F0B93A'});
+export const LookCtx = createContext<{set?: SetColours; solid: boolean; color: string; color2?: string; accent?: string; flat?: boolean; ink?: string; font?: string}>({solid: false, color: '#F0B93A'});
 const Mat: React.FC<{color: string; o?: number}> = ({color, o = 1}) => (
   <meshStandardMaterial color={color} flatShading roughness={0.55} metalness={0.05} transparent={o < 1} opacity={o} />
 );

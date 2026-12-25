@@ -3,6 +3,9 @@ export type SceneFields = {obj?: string; cap?: string; show?: string | number | 
 export const SCENES: Record<string, {words: string; example: string; solid?: boolean; lines?: boolean}>;
 /** premium: the whole places a reel can happen in; empty in the free edition */
 export const PLACE_NAMES: string[];
+export type GoodsKind = 'flowers' | 'burger' | 'sofa' | 'taxi' | 'other';
+export const GOODS: Record<string, GoodsKind>;
+export const goodsKind: (show: unknown, none?: GoodsKind) => GoodsKind;
 export const isScene: (obj: unknown) => boolean;
 export const parseCount: (v: unknown) => Count | null;
 export const formatCount: (p: Count, value: number) => string;

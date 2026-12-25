@@ -6,8 +6,11 @@ import * as THREE from 'three';
 import {E, FloorDisc, Ln, LookCtx, TAU, Tube, circlePts, tween, wobble, type V3} from './WireKit';
 import {GoldenBurst} from './Depth';
 import {Letters, capH, emW, reach, shade, useFamily, useLettersReady} from './Letters';
-import {chartLabels, chartPoints, formatCount, parseCount, type SceneFields} from './scene-rules.mjs';
+import {chartLabels, chartPoints, formatCount, goodsKind, parseCount, type GoodsKind, type SceneFields} from './scene-rules.mjs';
 import {SketchBouquet, SketchDelivery, SketchOrder, SketchShop} from './Sketch';
+import {SketchBoard, SketchBurger, SketchBurgerBar} from './SketchFood';
+import {SketchAirport, SketchMeter, SketchRide} from './SketchRide';
+import {SketchMovers, SketchShowroom, SketchSofa} from './SketchHome';
 
 /** b: the beat as written in reel.json. first: it opens the reel, so frame 0 already shows it. len: the beat's length in frames */
 export type SceneFC = React.FC<{f: number; b: SceneFields & {hi?: string; sub?: string}; first: boolean; len: number}>;
@@ -186,14 +189,24 @@ const LineChart: SceneFC = ({f, b, first, len}) => {
   );
 };
 
-/** name -> scene. Same shape as the beat table; ownWords: the scene shows the caption itself, so it is not written a second time below. */
-export const SCENE_BEATS: Record<string, {Obj: SceneFC; principle: string; yaw: number; ownWords?: boolean; ownColours?: boolean}> = {
+/** the same scene, drawn for what this business sells */
+const byGoods = (kinds: Partial<Record<GoodsKind, SceneFC>>, rest: SceneFC): SceneFC => (p) => { const S = kinds[goodsKind(p.b.show)] ?? rest; return <S {...p} />; };
+const AnyShop = byGoods({burger: SketchBurgerBar, sofa: SketchShowroom}, SketchShop), AnyDelivery = byGoods({sofa: SketchMovers}, SketchDelivery);
+
+/** name -> scene. Same shape as the beat table; ownWords: the scene shows the caption itself, so it is not written a second time below. drawn: a whole little drawing, which lies flat and is never turned. */
+export const SCENE_BEATS: Record<string, {Obj: SceneFC; principle: string; yaw: number; ownWords?: boolean; ownColours?: boolean; drawn?: boolean}> = {
   CountUp: {Obj: CountUp, principle: 'Slow in, slow out', yaw: -0.16},
   BigWords: {Obj: BigWords, principle: 'Exaggeration', yaw: -0.1, ownWords: true},
   Price: {Obj: Price, principle: 'Anticipation', yaw: -0.14},
   LineChart: {Obj: LineChart, principle: 'Staging', yaw: -0.08},
-  Shop: {Obj: SketchShop, principle: 'Secondary action', yaw: 0},
-  Bouquet: {Obj: SketchBouquet, principle: 'Slow in, slow out', yaw: 0},
-  Delivery: {Obj: SketchDelivery, principle: 'Follow-through', yaw: 0},
-  Order: {Obj: SketchOrder, principle: 'Anticipation', yaw: 0},
+  Shop: {Obj: AnyShop, principle: 'Secondary action', yaw: 0, drawn: true},
+  Bouquet: {Obj: SketchBouquet, principle: 'Slow in, slow out', yaw: 0, drawn: true},
+  Burger: {Obj: SketchBurger, principle: 'Squash and stretch', yaw: 0, drawn: true},
+  Sofa: {Obj: SketchSofa, principle: 'Follow-through', yaw: 0, drawn: true},
+  Airport: {Obj: SketchAirport, principle: 'Secondary action', yaw: 0, drawn: true},
+  Ride: {Obj: SketchRide, principle: 'Follow-through', yaw: 0, drawn: true},
+  Meter: {Obj: SketchMeter, principle: 'Anticipation', yaw: 0, drawn: true},
+  Board: {Obj: SketchBoard, principle: 'Anticipation', yaw: 0, drawn: true},
+  Delivery: {Obj: AnyDelivery, principle: 'Follow-through', yaw: 0, drawn: true},
+  Order: {Obj: SketchOrder, principle: 'Anticipation', yaw: 0, drawn: true},
 };

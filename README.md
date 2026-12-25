@@ -38,7 +38,7 @@ You get one picture with a numbered frame for every scene. Tap **Love it** or sa
 - Glowing-line reels in white or a colour you pick.
 - Over 7,000 ready icons that draw themselves on, 32 small 3D props, seven animated beats.
 - Four ready scenes for your own words and numbers: a number that counts up, huge words, a struck price and a line chart.
-- Four scenes that tell the story of a small shop: the shop front with your name on it, a bouquet, a delivery bike and a hand that taps Order.
+- Ten scenes that tell the story of a small business: a flower shop, a burger place, a furniture shop or an airport taxi, from the door with your name on it to a hand that taps Order.
 - Piano music and sound effects, built in.
 - Captions, or your own recording as the voice.
 - No watermark.

@@ -94,14 +94,15 @@ const loadReel = async () => {
   if (reel.music === undefined) { const used = lastRows(1)[0]?.music; reel.music = MUSIC[(MUSIC.indexOf(used) + 1) % MUSIC.length]; } // a different track from last time
   if (JSON.stringify(reel) !== before) writeJson(at('reel.json'), reel);
   const {exists, moveProblem, sceneProblem} = await import(pathToFileURL(at('objects.mjs')).href);
+  const {GOODS} = await import(pathToFileURL(at('src', 'kit', 'scene-rules.mjs')).href);
   const fixes = [], notes = [];
   if (reel.beats.length > 6) notes.push(`${reel.beats.length} beats: 4 to 6 is the target, and the sketchboard shows the first 6`);
   reel.beats.forEach((b, i) => {
     if (!exists(b.obj)) fixes.push(`beat ${i + 1}: there is no object called "${b.obj}". Find one with: node fes.mjs plan <word>`);
     else if (moveProblem(b.obj, b.move)) fixes.push(`beat ${i + 1}: ${moveProblem(b.obj, b.move)}`);
     else if (sceneProblem(b)) fixes.push(`beat ${i + 1}: ${sceneProblem(b)}`);
-    if (['Shop', 'Delivery', 'Order'].includes(b.obj)) for (const t of [b.show ?? []].flat().map(String)) { //  the little scenes: flowers, or ready objects
-      if (!['Bouquet', 'Flower'].includes(t) && !exists(t)) fixes.push(`beat ${i + 1}: there is no object called "${t}". Find one with: node fes.mjs plan <word>`);
+    if (['Shop', 'Delivery', 'Order'].includes(b.obj)) for (const t of [b.show ?? []].flat().map(String)) { //  the little scenes: flowers, a burger, a sofa, a taxi, or ready objects
+      if (!(t in GOODS) && !exists(t)) fixes.push(`beat ${i + 1}: there is no object called "${t}". Find one with: node fes.mjs plan <word>`);
       else if (reel.style !== 'solid' && t.startsWith('model:')) fixes.push(`beat ${i + 1}: in the glowing-line look ${b.obj} draws icons, and "${t}" is a 3D prop. Pick an icon with: node fes.mjs plan ${t.slice(6)}`);
     }
     const cap = String(b.cap ?? '');
@@ -214,7 +215,8 @@ if (cmd === 'setup') {
   for (const j of rows) say(`  ${j.at}  opens with ${j.objects[0]} "${j.opens}"  |  ${j.objects.join(' > ')}  |  music ${j.music ?? 'none'}`);
   for (const w of words()) { say(`== ${w}`); for (const l of find(w.split(/\s+/), {max: 6})) say(`  ${l}`); }
   say('scenes that show something of their own: CountUp (a number), BigWords (1 to 3 huge words), Price (old and new), LineChart (numbers).');
-  say(`  the little scenes of a business: Shop (its front, with "sign" and "board"), Bouquet (flowers), Delivery (on its way)${profile.style === 'solid' ? '' : ', Order (a hand taps the button)'}. "show": ["Bouquet"] or icons of what they sell.`);
+  say(`  the little scenes of a business: Shop (the place, with "sign"), then what it sells (Bouquet, Burger, Sofa)${profile.style === 'solid' ? '' : ', Board (old and new price in chalk)'}, Delivery (on its way)${profile.style === 'solid' ? '' : ', Order (a hand taps the button)'}. "show": ["Bouquet"], ["Burger"], ["Sofa"] or icons of what they sell.`);
+  say('  a taxi has its own: Airport (the pick-up, with "sign"), Ride (through the city), Meter (the price).');
   say('moves: add "move" to a beat so its object does something. 3D prop: hop, double, stack, drive. Icon: fly, beat.');
   bar('reel', 1, 3, 'planned');
 } else if (cmd === 'sheet') {

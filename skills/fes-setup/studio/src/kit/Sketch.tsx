@@ -1,38 +1,15 @@
 // Forever Evolving Skill: whole little scenes in glowing lines, flat like a drawing. Shop (a shop front), Bouquet, Delivery (someone on a bike)
 // and Order (a hand taps the button on a phone). Every shape hides what is behind it, so a full scene stays easy to read.
 // Owned by the skill and replaced by /update-skill.
-import React, {useContext, useMemo} from 'react';
-import * as THREE from 'three';
-import {Ln, LookCtx, tween, wobble} from './WireKit';
-import {Letters, emW, useFamily, useLettersReady} from './Letters';
+import React from 'react';
+import {Ln, tween, wobble} from './WireKit';
 import {IconObj} from './Icons';
+import {Art, At, GA, Paper, TAU, Word, arc, bez, box, ease, joint, limb, round, spin, tube, type P2, type Part} from './Pen';
+import {BurgerStill} from './SketchFood';
+import {MapPicture} from './SketchRide';
+import {SofaDrawing} from './SketchHome';
+import {goodsKind} from './scene-rules.mjs';
 import type {SceneFC} from './Scenes';
-
-type P2 = [number, number]; type Part = {p: P2[]; fill?: boolean; w?: number; o?: number; ink?: boolean};
-const ease = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
-const TAU = Math.PI * 2, GA = Math.PI * (3 - Math.sqrt(5));
-const arc = (cx: number, cy: number, rx: number, ry = rx, a = 0, b = TAU, n = 28): P2[] => Array.from({length: n + 1}, (_, i) => { const t = a + ((b - a) * i) / n; return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)]; });
-const box = (x: number, y: number, w: number, h: number): P2[] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
-const round = (x: number, y: number, w: number, h: number, r: number): P2[] => [...arc(x + w - r, y + r, r, r, -Math.PI / 2, 0, 6), ...arc(x + w - r, y + h - r, r, r, 0, Math.PI / 2, 6), ...arc(x + r, y + h - r, r, r, Math.PI / 2, Math.PI, 6), ...arc(x + r, y + r, r, r, Math.PI, Math.PI * 1.5, 6), [x + w - r, y]];
-const bez = (a: P2, b: P2, c: P2, n = 12): P2[] => Array.from({length: n + 1}, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1]]; });
-const spin = (p: P2[], r: number, x = 0, y = 0): P2[] => p.map(([a, b]) => [x + a * Math.cos(r) - b * Math.sin(r), y + a * Math.sin(r) + b * Math.cos(r)]);
-/** a rounded bar from p to q, thick w0 at its start and w1 at its end: an arm, a leg */
-const limb = (p: P2, q: P2, w0: number, w1: number): Part => { const t = Math.atan2(q[1] - p[1], q[0] - p[0]), a = arc(p[0], p[1], w0, w0, t + Math.PI / 2, t + Math.PI * 1.5, 10); return {fill: true, p: [...a, ...arc(q[0], q[1], w1, w1, t - Math.PI / 2, t + Math.PI / 2, 10), a[0]]}; };
-const tube = (p: P2, q: P2, w = 0.05): Part => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = (-(q[1] - p[1]) / L) * w, ny = ((q[0] - p[0]) / L) * w; return {fill: true, p: [[p[0] + nx, p[1] + ny], [q[0] + nx, q[1] + ny], [q[0] - nx, q[1] - ny], [p[0] - nx, p[1] - ny], [p[0] + nx, p[1] + ny]]}; };
-/** the knee or elbow between two points */
-const joint = (p: P2, q: P2, l0: number, l1: number, side: number): P2 => { const d = Math.min(l0 + l1 - 0.001, Math.hypot(q[0] - p[0], q[1] - p[1])), k = (l0 * l0 - l1 * l1 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l0 * l0 - k * k)), ux = (q[0] - p[0]) / d, uy = (q[1] - p[1]) / d; return [p[0] + ux * k - uy * h * side, p[1] + uy * k + ux * h * side]; };
-
-/** one line; a filled one covers what is behind it. d: how much of it is drawn, 0 to 1. ink: filled with light instead of dark */
-const Draw: React.FC<{q: Part; z: number; d: number}> = ({q, z, d}) => {
-  const {solid, ink} = useContext(LookCtx), args = useMemo<[THREE.Shape] | null>(() => (q.fill || q.ink ? [new THREE.Shape(q.p.map((a) => new THREE.Vector2(...a)))] : null), [q]);
-  if (d <= 0) return null;
-  const n = d >= 1 ? q.p.length : Math.max(2, Math.ceil(q.p.length * d));
-  return <>{args && d > 0.2 ? <mesh position={[0, 0, z - 0.006]}><shapeGeometry args={args} /><meshBasicMaterial color={q.ink ? ink ?? '#F4F7FF' : solid ? '#101a2b' : '#000'} side={THREE.DoubleSide} toneMapped={false} /></mesh> : null}<Ln pts={q.p.slice(0, n).map(([a, b]) => [a, b, z])} w={q.w ?? 2.6} o={q.o ?? 1} /></>;
-};
-/** a drawing. Its parts stack in order; with `take` they draw themselves one after the other from frame `from` */
-const Art: React.FC<{parts: Part[]; z?: number; f?: number; from?: number; take?: number}> = ({parts, z = 0, f = 999, from = 0, take = 0}) => <>{parts.map((q, i) => <Draw key={i} q={q} z={z + i * 0.012} d={take ? tween(f, from + (i / parts.length) * take, from + (i / parts.length) * take + 7, 0, 1, 'slowOut') : 1} />)}</>;
-/** the same drawing somewhere else, turned or smaller. Nothing is drawn while it has no size */
-const At: React.FC<{x: number; y: number; z?: number; s?: number; sx?: number; r?: number; children: React.ReactNode}> = ({x, y, z = 0, s = 1, sx = 1, r = 0, children}) => (s < 0.02 ? null : <group position={[x, y, z]} rotation={[0, 0, r]} scale={[s * sx, s, 1]}>{children}</group>);
 
 // ---- flowers, each about 1 wide with its middle at 0,0. Drawn once, then only moved
 const DAISY: Part[] = [...Array.from({length: 11}, (_, k) => ({fill: true, p: spin([...bez([0.1, 0], [0.34, 0.17], [0.5, 0], 8), ...bez([0.5, 0], [0.34, -0.17], [0.1, 0], 8)], (k / 11) * TAU)})), {fill: true, p: arc(0, 0, 0.14)}, ...Array.from({length: 7}, (_, k) => ({p: arc(0.032 * Math.sqrt(k * 2) * Math.cos(k * GA), 0.032 * Math.sqrt(k * 2) * Math.sin(k * GA), 0.012, 0.012, 0, TAU, 6), w: 1.6}))];
@@ -51,10 +28,6 @@ const BEE: Part[] = [{fill: true, p: arc(0, 0, 0.4, 0.25)}, {p: bez([-0.14, 0.23
 const isFlowers = (b: {show?: unknown}) => { const l = (Array.isArray(b.show) ? b.show : [b.show]).map(String).filter((s) => s && s !== 'undefined'); return !l.length || l.some((s) => s === 'Bouquet' || s === 'Flower'); };
 const iconsOf = (b: {show?: unknown}) => (Array.isArray(b.show) ? b.show : [b.show]).map(String).filter((s) => s.startsWith('icon:')).map((s) => s.slice(5));
 
-/** a word that fits its place */
-const Word: React.FC<{t: string; size: number; wide: number; at: [number, number, number]}> = ({t, size, wide, at}) => { const fam = useFamily(), ok = useLettersReady(); if (!ok || !t) return null; const s = Math.min(size, wide / emW(t, fam)); return <Letters text={t} size={s} pos={[at[0], at[1] - 0.355 * s, at[2]]} full={1} deep={0} />; };
-/** everything lies flat, in thin layers; k: the size of the whole drawing */
-const Paper: React.FC<{k?: number; y?: number; children: React.ReactNode}> = ({k = 1, y = -0.42, children}) => <group position={[0, y, 0]} scale={[k, k, 0.08]}>{children}</group>;
 
 // ---- a bucket: its flowers spring up one after another, then sway
 const BUCKET: Part[] = [{fill: true, p: [[-0.32, 0], [0.32, 0], [0.42, 0.62], [-0.42, 0.62], [-0.32, 0]]}, {fill: true, p: box(-0.46, 0.56, 0.92, 0.1)}, {p: [[-0.355, 0.22], [0.355, 0.22]], w: 1.8}];
@@ -166,15 +139,18 @@ const FINGER: Part[] = [{fill: true, p: [...arc(0, -0.14, 0.14, 0.14, Math.PI, 0
 const TICK: Part[] = [{fill: true, p: [[-0.3, 0.02], [-0.21, 0.11], [-0.08, -0.03], [0.21, 0.26], [0.3, 0.17], [-0.08, -0.21], [-0.3, 0.02]], w: 0.5}];
 const TAP = 36;
 export const SketchOrder: SceneFC = ({f, b}) => {
-  const flowers = isFlowers(b), icons = iconsOf(b), inn = tween(f, 9, TAP - 13, 0, 1, 'slowOut'), push = tween(f, TAP - 5, TAP, 0, 1, 'slowIn') - tween(f, TAP + 2, TAP + 12, 0, 1, 'slowOut'), away = tween(f, TAP + 12, TAP + 34, 0, 1, 'slowInOut'), done = f >= TAP;
+  const goods = goodsKind(b.show), flowers = goods === 'flowers', icons = iconsOf(b), inn = tween(f, 9, TAP - 13, 0, 1, 'slowOut'), push = tween(f, TAP - 5, TAP, 0, 1, 'slowIn') - tween(f, TAP + 2, TAP + 12, 0, 1, 'slowOut'), away = tween(f, TAP + 12, TAP + 34, 0, 1, 'slowInOut'), done = f >= TAP;
   const back = tween(f, TAP - 13, TAP - 5, 0, 1, 'slowInOut') - tween(f, TAP - 5, TAP, 0, 1, 'slowIn'), hx = 3.1 - 2.62 * inn + 2.7 * away + 0.34 * back, hy = 0.5 + 0.44 * inn - 0.3 * away + 0.12 * back, press = 1 - 0.1 * push + wobble(f, TAP + 2, 0.1, 0.13, 0.55), shake = wobble(f, TAP, 0.035, 0.13, 0.7), sw = 0.035 * Math.sin(f * 0.09), pop = done ? 1 + wobble(f, TAP, 0.16, 0.1, 0.45) : 1;
   return (
     <Paper k={0.9}>
       <group rotation={[0, 0, shake]}>
         <Art parts={PHONE} />
         {flowers ? <At x={0} y={2.18} z={0.3} s={0.4 * pop}>{SEATS.map(([x, y, k, s, r], i) => <Head key={i} k={k} x={x + sw * y} y={y} z={i * 0.42} s={s} r={r + sw} />)}<Art parts={WRAP} z={7.4} /><Art parts={STALKS} z={7.3} /><At x={0} y={0.92} z={7.6}><Art parts={BOW} /></At></At>
+          : goods === 'burger' ? <At x={0} y={2.42} z={0.3} s={0.5 * pop}><BurgerStill lift={0.3 * Math.max(0, wobble(f, TAP, 1, 0.08, 0.3))} /></At>
+          : goods === 'sofa' ? <At x={0} y={2.72} z={0.3} s={0.41 * pop}><SofaDrawing give={Math.max(0, wobble(f, TAP, 0.3, 0.1, 0.4))} /></At>
+          : goods === 'taxi' ? <At x={0} y={2.14} z={0.3}><MapPicture k={tween(f, TAP + 5, 84, 0, 1, 'slowInOut')} f={f} /></At>
           : icons.length ? <group position={[0, 2.3, 0.4]} scale={[0.42 * pop, 0.42 * pop, 1]}><IconObj name={icons[0]} f={f} first move="draw" /></group> : null}
-        <At x={0} y={0.86} z={8.6} s={press}><Art parts={[{fill: !done, ink: done, p: round(-0.96, -0.27, 1.92, 0.54, 0.26), w: 3}]} />{done ? <At x={0} y={0} z={0.06} s={Math.max(0.03, tween(f, TAP + 1, TAP + 11, 0, 1, 'overshoot'))}><Art parts={TICK} z={0.012} /></At> : <Word t="Order" size={0.32} wide={1.4} at={[0, 0, 0.05]} />}</At>
+        <At x={0} y={0.86} z={8.6} s={press}><Art parts={[{fill: !done, ink: done, p: round(-0.96, -0.27, 1.92, 0.54, 0.26), w: 3}]} />{done ? <At x={0} y={0} z={0.06} s={Math.max(0.03, tween(f, TAP + 1, TAP + 11, 0, 1, 'overshoot'))}><Art parts={TICK} z={0.012} /></At> : <Word t={goods === 'taxi' ? 'Book' : 'Order'} size={0.32} wide={1.4} at={[0, 0, 0.05]} />}</At>
       </group>
       {done ? Array.from({length: 9}, (_, i) => { const t = (f - TAP - i * 1.2) / 38; if (t <= 0 || t >= 1) return null; const a = Math.PI * (0.12 + (0.76 * i) / 8), v = 3.3 + 0.7 * ((i * 3) % 4) / 3, x = Math.cos(a) * v * t * 0.85, y = 1 + Math.sin(a) * v * t * 1.75 - 3.4 * t * t; return <At key={i} x={x} y={y} z={9.4 + i * 0.3} s={0.44 * Math.min(1, t * 6, (1 - t) * 4)} r={(i - 4) * 0.5 * t}><Art parts={i % 3 === 1 || !flowers ? HEART : HEADS[i % 3 === 0 ? 0 : 1]} /></At>; }) : null}
       {f >= 9 && away < 1 ? <At x={hx} y={hy} z={12.6} r={1.12 + 0.1 * push} s={0.84 - 0.04 * push}><Art parts={FINGER} /></At> : null}

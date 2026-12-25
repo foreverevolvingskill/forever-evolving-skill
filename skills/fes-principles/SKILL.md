@@ -26,6 +26,12 @@ Before writing or changing any motion, read `craft.md` (next to this file): the 
 | `LineChart` | Staging | one line draws itself; only the leading dot asks for attention |
 | `Shop` | Secondary action | flowers spring up in front of the shop while the awning ripplesand a cat watches a bee |
 | `Bouquet` | Slow in, slow out | flowers rush out of the paper and settle; the bow ties last |
+| `Burger` | Squash and stretch | bun, cheese and patties drop onto each other; each one squashes and springs back |
+| `Sofa` | Follow-through | the sofa lands first, its tag swings after it |
+| `Airport` | Secondary action | the cab pulls up to a waving traveller while a plane climbs behind them |
+| `Ride` | Follow-through | the cab leads, the case on its roof rocks after it, the city goes by |
+| `Meter` | Anticipation | the number races up, holds, and a padlock drops shut on it |
+| `Board` | Anticipation | the chalk draws back, strikes the old price and writes the new one |
 | `Delivery` | Follow-through | the bike moves first, the flowers on it swing after it |
 | `Order` | Anticipation | a hand comes in, draws back and taps; the phone answers |
 
@@ -58,7 +64,8 @@ A principle is also a meaning. Pick the object by what the beat has to say:
 | one line that must land | `BigWords` |
 | a lower price | `Price` |
 | change over time | `LineChart` |
-| a shop, what it sells, how it gets to you | `Shop`, `Bouquet`, `Delivery`, `Order` |
+| a shop, what it sells, how it gets to you | `Shop`, then `Bouquet`, `Burger` or `Sofa`, then `Delivery`, `Order` |
+| a taxi, a transfer | `Airport`, `Ride`, `Meter` |
 
 ## Look rules (glowing lines)
 

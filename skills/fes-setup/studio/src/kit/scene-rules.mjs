@@ -7,13 +7,23 @@ export const SCENES = {
   BigWords: {words: 'words word text title headline statement slogan', example: '{"obj": "BigWords", "cap": "Open late", "hi": "late"}'},
   Price: {words: 'price sale discount offer deal cheaper reduced cost', example: '{"obj": "Price", "was": "€40", "show": "€25", "cap": "this week"}'},
   LineChart: {words: 'chart graph trend line sales results progress growth', example: '{"obj": "LineChart", "show": [3, 5, 4, 9], "labels": ["Jan", "Dec"], "cap": "sales this year"}'},
-  Shop: {words: 'shop store front florist flower flowers boutique bakery market window open local business place', example: '{"obj": "Shop", "show": ["Bouquet"], "sign": "Bloom", "cap": "fresh flowers"}'},
+  Shop: {words: 'shop store front florist flower flowers boutique bakery market window open local business place burger restaurant diner furniture showroom', example: '{"obj": "Shop", "show": ["Bouquet"], "sign": "Bloom", "cap": "fresh flowers"}'},
   Bouquet: {words: 'bouquet flower flowers florist roses rose bunch gift wedding valentine', example: '{"obj": "Bouquet", "cap": "bouquets from $20"}'},
+  Burger: {words: 'burger burgers cheeseburger hamburger smash restaurant diner grill food takeaway', example: '{"obj": "Burger", "cap": "stacked hot"}'},
+  Sofa: {words: 'sofa sofas couch furniture armchair living showroom cushion', example: '{"obj": "Sofa", "board": "20% off", "cap": "everything this week"}'},
+  Airport: {words: 'airport taxi cab transfer pickup arrivals flight plane travel chauffeur', example: '{"obj": "Airport", "sign": "City Cabs", "cap": "we wait for you"}'},
+  Ride: {words: 'taxi cab ride transfer airport trip chauffeur', example: '{"obj": "Ride", "cap": "to your door"}'},
+  Meter: {words: 'taxi cab fare meter fixed ride transfer', example: '{"obj": "Meter", "show": "$45", "cap": "fixed price"}'},
+  Board: {lines: true, words: 'price sale discount offer deal menu chalkboard board special restaurant', example: '{"obj": "Board", "was": "$12", "show": "$9", "cap": "this week"}'},
   Delivery: {words: 'delivery deliver delivered sent send courier shipping bike van today', example: '{"obj": "Delivery", "show": ["Bouquet"], "cap": "sent today"}'},
   Order: {lines: true, words: 'order online buy tap click book website app button', example: '{"obj": "Order", "show": ["Bouquet"], "cap": "order online"}'},
 };
 /** the scenes that are a whole place: the reel then happens there from start to end */
 export const PLACE_NAMES = ['Counter', 'Street', 'Room'].filter((p) => p in SCENES);
+/** what a business sells, when the studio can draw it itself. The little scenes (Shop, Delivery, Order) take these names next to ready objects */
+export const GOODS = {Bouquet: 'flowers', Flower: 'flowers', Burger: 'burger', Sofa: 'sofa', Taxi: 'taxi'};
+/** flowers, burger, sofa, taxi, or 'other' for ready objects. Nothing filled in means flowers, unless another kind is given */
+export const goodsKind = (show, none = 'flowers') => { const l = (Array.isArray(show) ? show : [show]).map((s) => String(s ?? '').trim()).filter(Boolean); return l.length ? GOODS[l.find((s) => s in GOODS) ?? ''] ?? 'other' : none; };
 export const isScene = (obj) => Object.prototype.hasOwnProperty.call(SCENES, String(obj));
 
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
@@ -68,8 +78,8 @@ export const sceneProblem = (b) => {
     if (w.length > 3) return `BigWords takes 1 to 3 words, and "${w.join(' ')}" has ${w.length}. Type for example "cap": "${w.slice(0, 3).join(' ')}"`;
     if (w.some((x) => x.length > 16)) return `"${w.find((x) => x.length > 16)}" is too long to be huge. Use a shorter word`;
   }
-  if (obj === 'Price') {
-    if (!has(b.was) || !show) return `Price needs the old and the new price. Type for example "was": "${has(b.was) ? b.was : '€40'}", "show": "${show || '€25'}"`;
+  if (obj === 'Price' || obj === 'Board') {
+    if (!has(b.was) || !show) return `${obj} needs the old and the new price. Type for example "was": "${has(b.was) ? b.was : '€40'}", "show": "${show || '€25'}"`;
     if (!/\d/.test(String(b.was))) return `"was" is the old price, and "${b.was}" has no number. Type for example "was": "€40"`;
     if (String(b.was).trim() === show) return `the old and the new price are both "${show}". Change "was" to the old price`;
     for (const [k, v] of [['was', String(b.was).trim()], ['show', show]]) if (v.length > 10) return `"${v}" is too long for a price. Type only the price, for example "${k}": "€25", and put the rest in "cap"`;
@@ -83,10 +93,18 @@ export const sceneProblem = (b) => {
     if (has(b.labels) && l.length !== 2) return `LineChart takes two labels, one for the start and one for the end. Type for example "labels": ["Jan", "Dec"]`;
     if (l.some((x) => x.length > 12)) return `the label "${l.find((x) => x.length > 12)}" is too long. Use 12 letters or fewer, for example "labels": ["Jan", "Dec"]`;
   }
+  if (obj === 'Meter') {
+    if (!show) return 'Meter shows the price of the ride. Type for example "show": "$45"';
+    if (!parseCount(show)) return `Meter shows one price, and "${show}" is not one. Type for example "show": "$45"`;
+    if (show.length > 8) return `"${show}" is too long for the meter. Type only the price, for example "show": "$45", and put the rest in "cap"`;
+  }
+  if (obj === 'Sofa' && has(b.board) && String(b.board).trim().length > 12) return `"${b.board}" is too long for the tag on the sofa. Type for example "board": "20% off"`;
+  if (['Airport', 'Ride'].includes(obj) && has(b.sign) && String(b.sign).trim().length > 18) return `"${b.sign}" is too long for a sign. Use 18 letters or fewer`;
   if (['Shop', 'Delivery', 'Order'].includes(obj)) {
     const things = (Array.isArray(b.show) ? b.show : [b.show]).filter(has).map(String);
-    const odd = things.find((t) => !/^(icon|model):\S+$/.test(t) && t !== 'Bouquet' && t !== 'Flower');
-    if (odd) return `${obj} shows flowers ("Bouquet") or ready objects, and "${odd}" is not one. Type for example "show": ["Bouquet"] or "show": ["icon:coffee"]`;
+    const odd = things.find((t) => !/^(icon|model):\S+$/.test(t) && !(t in GOODS));
+    if (obj !== 'Order' && things.includes('Taxi')) return obj === 'Shop' ? 'a taxi has no shop front. Use "obj": "Airport", with the name in "sign"' : 'a taxi brings people, not parcels. Use "obj": "Ride"';
+    if (odd) return `${obj} shows "Bouquet", "Burger", "Sofa"${obj === 'Order' ? ', "Taxi"' : ''} or ready objects, and "${odd}" is not one. Type for example "show": ["Bouquet"] or "show": ["icon:coffee"]`;
     if (things.length > 4) return `${obj} shows 1 to 4 objects, and this has ${things.length}. Keep the most important ones`;
     if (has(b.sign) && String(b.sign).trim().length > 18) return `"${b.sign}" is too long for a sign. Use 18 letters or fewer`;
     if (has(b.board) && String(b.board).trim().length > 24) return `"${b.board}" is too long for the price board. Type for example "board": "$20 a bouquet"`;

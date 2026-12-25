@@ -63,14 +63,28 @@ Some objects move by themselves with no `"move"`: a car drives, the burger stack
 | "just say OPEN LATE, huge" | `{"obj": "BigWords", "cap": "Open late", "hi": "late"}` 1 to 3 words fill the frame; the caption is the picture |
 | "it was 40, now it's 25" | `{"obj": "Price", "was": "€40", "show": "€25", "cap": "this week"}` the old price is struck out |
 | "sales went from 3 to 9" | `{"obj": "LineChart", "show": [3, 5, 4, 9], "labels": ["Jan", "Dec"], "cap": "sales this year"}` 2 to 12 numbers; without `labels` the first and last number are shown |
-| "my flower shop", "come to our bakery", any shop with a front | `{"obj": "Shop", "show": ["Bouquet"], "sign": "Bloom", "cap": "fresh flowers"}` their shop front. `show`: `"Bouquet"` for a florist, or 1 to 4 icons of what they sell |
+| "my flower shop", "come to our bakery", any shop with a front | `{"obj": "Shop", "show": ["Bouquet"], "sign": "Bloom", "cap": "fresh flowers"}` their shop front. `show`: `"Bouquet"` for a florist, `"Burger"` for a burger place, `"Sofa"` for a furniture shop: each gets its own drawn place. Anything else: 1 to 4 icons of what they sell |
 | "bouquets from $20", flowers, a gift | `{"obj": "Bouquet", "cap": "bouquets from $20"}` flowers spring out of the paper and a bow ties itself |
-| "sent today", "we deliver" | `{"obj": "Delivery", "show": ["Bouquet"], "cap": "sent today"}` a rider on a bike with the order in the basket |
+| "smash burgers", a burger place | `{"obj": "Burger", "cap": "stacked hot"}` the burger drops together, layer by layer |
+| "new sofas", a furniture shop | `{"obj": "Sofa", "board": "20% off", "cap": "everything this week"}` a sofa with a price tag and a sleeping cat |
+| "airport taxi", "we pick you up" | `{"obj": "Airport", "sign": "City Cabs", "cap": "we wait for you"}` their cab at arrivals, a traveller with a case; then `{"obj": "Ride", "cap": "to your door"}` through the city at night |
+| "fixed price 45" for a ride | `{"obj": "Meter", "show": "$45", "cap": "fixed price"}` the meter counts to their price and a padlock shuts on it |
+| "the double was 12, now 9" | `{"obj": "Board", "was": "$12", "show": "$9", "cap": "this week"}` a hand strikes the old price on a chalkboard and writes the new one |
+| "sent today", "we deliver" | `{"obj": "Delivery", "show": ["Bouquet"], "cap": "sent today"}` a rider on a bike with the order in the basket. With `"Sofa"` two movers carry it into the room |
 | "order online" | `{"obj": "Order", "show": ["Bouquet"], "cap": "order online"}` a hand taps the button on a phone |
 
-Only use numbers and prices they gave you; never fill in points of a chart they did not say. With only two known values, give two. Scenes take no `move`, and at most three of them belong in one reel.
+Only use numbers and prices they gave you; never fill in points of a chart they did not say. With only two known values, give two. Scenes take no `move`, and at most three of them belong in one reel, except in the small stories below.
 
-**A small shop, told in four pictures.** For a shop with a front, `Shop`, `Bouquet`, `Delivery` and `Order` may all be in one reel: they are one story, from the door to the customer. Give each one 84 to 96 `frames`, because a lot happens in them. `sign` is the name of the business. If they told you no name, leave `sign` out.
+**A small business, told in four pictures.** These belong together in one reel, because they are one story, from the door to the customer. Fill in only what they told you:
+
+| Business | The four beats |
+|---|---|
+| flowers | `Shop`, `Bouquet`, `Delivery`, `Order` |
+| burgers | `Shop`, `Burger`, `Board`, `Order`, each `"show": ["Burger"]` where it takes one |
+| furniture | `Shop`, `Sofa`, `Delivery`, `Order` with `["Sofa"]` |
+| taxi | `Airport`, `Ride`, `Meter`, `Order` with `["Taxi"]` |
+
+Give each one 84 to 96 `frames`, because a lot happens in them. `sign` is the name of the business. If they told you no name, leave `sign` out.
 
 Write `fes-studio/reel.json`:
 
@@ -84,7 +98,7 @@ Write `fes-studio/reel.json`:
 - `kind`: `business`, `story`, `facts` or `other`.
 - `cap`: 1 to 3 words. `hi`: the one word of the caption that carries the meaning; it is shown in their colour.
 - `move` (optional, per beat): see "Make it do something".
-- `show`, `was`, `labels` (only for the ready scenes): see "Show their own thing".
+- `show`, `was`, `labels`, `sign`, `board` (only for the ready scenes): see "Show their own thing".
 - `frames` (optional, per beat): 30 per second, default 66.
 - Leave out colour, music and sound: the studio fills them in from what they chose, and picks a different piano track from last time. If they name a colour in words for this reel, add `"color"` with a clear, bright hex (orange `#FF8A1F`, green `#3DDC84`, red `#FF4D4D`, purple `#A78BFA`).
 
