@@ -23,9 +23,11 @@ You need a paid Claude plan and Node.js, the LTS version from nodejs.org (Window
 
 Windows laptops with an ARM chip (Snapdragon) are not supported by the video engine.
 
-Once this repository is public on GitHub, one line in Claude Code installs it instead of the zip:
+If you use Claude Code in a terminal, this line installs it from GitHub, with no zip:
 
-`/plugin install forever-evolving-skill --marketplace foreverevolvingskill/forever-evolving-skill`
+`claude plugin install forever-evolving-skill --marketplace foreverevolvingskill/forever-evolving-skill`
+
+Then start `claude` in the folder where you want your videos and go on with step 3.
 
 ## Make a reel
 

@@ -17,11 +17,11 @@ Claude goes straight on with the setup. From then on, open this same folder and 
 
 ## From GitHub
 
-Once this repository is public on GitHub, one line in Claude Code installs it, with no zip:
+If you use Claude Code in a terminal, this line installs it, with no zip:
 
-`/plugin install forever-evolving-skill --marketplace foreverevolvingskill/forever-evolving-skill`
+`claude plugin install forever-evolving-skill --marketplace foreverevolvingskill/forever-evolving-skill`
 
-Then say **set up the forever evolving skill**. Until the repository is public, use the zip.
+Then start `claude` in the folder where you want your videos and say **set up the forever evolving skill**.
 
 ## What you need
 
