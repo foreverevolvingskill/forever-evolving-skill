@@ -3,11 +3,13 @@
 //   node finish.mjs            (`node fes.mjs make` runs this for you)
 // It works on a fresh temporary file every time and only gives the video its name once the render AND the check have passed.
 // If the render fails it tries once more, quietly; if that fails too it says so and stops. It can never report on an old video.
-import {spawn, spawnSync} from 'node:child_process';
+// If the render stands still, for example because the laptop slept, it is begun again by itself (patient.mjs).
+import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {ffmpeg, toolProblem} from './ffmpeg.mjs';
+import {patient} from './patient.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const rel = (p) => path.relative(here, p).split(path.sep).join('/');
@@ -34,19 +36,21 @@ const cli = path.join(here, 'node_modules', '@remotion', 'cli', 'remotion-cli.js
 if (!fs.existsSync(cli)) fail('the video maker is not installed yet: run setup first');
 const broken = toolProblem(here); //                           known before the render, not two minutes after it
 if (broken) { fs.rmSync(work, {recursive: true, force: true}); fail(broken); }
-const render = (privateTemp) => {
+let restarts = 0;
+const render = async (privateTemp) => {
   let env = process.env;
   if (privateTemp) { const tmp = path.join(tmpRoot, String(Date.now())); fs.mkdirSync(tmp, {recursive: true}); env = {...process.env, TEMP: tmp, TMP: tmp}; }
   fs.rmSync(raw, {force: true});
   const args = [cli, 'render', 'src/index.ts', 'Reel', raw, '--props=reel.json', '--log=error'];
   if (process.env.REMOTION_GL) args.push(`--gl=${process.env.REMOTION_GL}`);
-  const r = spawnSync(process.execPath, args, {cwd: here, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
+  const r = await patient(process.execPath, args, {cwd: here, env});
+  restarts += r.restarts;
   const ok = r.status === 0 && fs.existsSync(raw) && fs.statSync(raw).size > 1000;
   return {ok, log: `${r.stdout || ''}\n${r.stderr || ''}`};
 };
-let r = render(process.platform === 'win32');
+let r = await render(process.platform === 'win32');
 let tries = 1;
-if (!r.ok) { tries = 2; r = render(false); } //              one quiet second try
+if (!r.ok) { tries = 2; r = await render(false); } //              one quiet second try
 sweep(tmpRoot);
 if (!r.ok) {
   const tail = r.log.split(/\r?\n/).filter((l) => l.trim() && !/^Rendered \d+\/\d+/.test(l.trim())).slice(0, 8).join('\n');
@@ -84,4 +88,5 @@ fs.renameSync(levelled, video);
 fs.copyFileSync(reelPath, path.join(out, `${slug}-${date}-${n}.json`)); //   the recipe of this reel, next to it
 fs.rmSync(work, {recursive: true, force: true});
 if (tries > 1) console.log('[note] the first render try failed and the second worked');
+if (restarts) console.log('[note] the render stood still, probably because the computer slept, so it was started again');
 console.log(`finished video: ${rel(video)}`);

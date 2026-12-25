@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {engineDir, ffmpeg, system, toolProblem} from './ffmpeg.mjs';
+import {patient} from './patient.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const at = (...p) => path.join(here, ...p);
@@ -55,6 +56,8 @@ const needReady = () => {
 };
 /** draw or render with the graphics path that worked in setup */
 const graphics = (gl = readJson(at('.fes', 'ready.json'))?.gl) => (gl && !process.env.REMOTION_GL ? {env: {...process.env, REMOTION_GL: gl}} : {});
+// draw the numbered frames. It says nothing while it works, so it only counts as stuck when nothing comes for 3 minutes after the computer slept.
+const draw = (opts) => patient(process.execPath, [at('frames.mjs')], {cwd: here, afterSleep: 180, quiet: Infinity, ...opts});
 const COLOURS = {white: '#F4F7FF', 'ice white': '#F4F7FF', gold: '#F0B93A', blue: '#39A0FF', 'neon blue': '#39A0FF', pink: '#FF4FA3', 'hot pink': '#FF4FA3', orange: '#FF8A1F', green: '#3DDC84', red: '#FF4D4D', purple: '#A78BFA'};
 const colour = (v) => (v ? COLOURS[String(v).toLowerCase().trim()] ?? String(v).trim() : undefined);
 const LOOKS = {lines: {style: 'wire', look: '3d'}, solid: {style: 'solid', look: '3d'}, flat: {style: 'wire', look: '2d'}};
@@ -197,8 +200,8 @@ if (cmd === 'setup') {
     writeJson(at('reel.json'), sample);
   }
   let gl = readJson(at('.fes', 'ready.json'))?.gl;
-  let f = run('frames.mjs', [], graphics(gl)); if (f.status !== 0) f = run('frames.mjs', [], graphics(gl));
-  if (f.status !== 0 && gl !== 'swangle') { gl = 'swangle'; f = run('frames.mjs', [], {env: {...process.env, REMOTION_GL: gl}}); } // some graphics cards need the software path; it is kept for every later reel
+  let f = await draw(graphics(gl)); if (f.status !== 0) f = await draw(graphics(gl));
+  if (f.status !== 0 && gl !== 'swangle') { gl = 'swangle'; f = await draw({env: {...process.env, REMOTION_GL: gl}}); } // some graphics cards need the software path; it is kept for every later reel
   if (f.status !== 0 || !fs.existsSync(at('out', 'frames', 'sheet.png'))) stop(`the first preview could not be drawn. Run the same command again.\n${String(f.stderr || '').trim().split(/\r?\n/).slice(-4).join('\n')}`);
   writeJson(at('.fes', 'ready.json'), {version: VERSION, at: new Date().toISOString().slice(0, 10), system: system(), ...(gl ? {gl} : {})});
   bar('setup', 4, TOTAL, 'studio ready', since);
@@ -222,7 +225,7 @@ if (cmd === 'setup') {
 } else if (cmd === 'sheet') {
   needReady();
   const reel = await loadReel();
-  let f = run('frames.mjs', [], graphics()); if (f.status !== 0) f = run('frames.mjs', [], graphics()); //   one quiet second try
+  let f = await draw(graphics()); if (f.status !== 0) f = await draw(graphics()); //   one quiet second try
   if (f.status !== 0 || !fs.existsSync(at('out', 'frames', 'sheet.png'))) stop(`the sketchboard could not be drawn.\n${String(f.stderr || f.stdout || '').trim().split(/\r?\n/).filter((l) => l.trim()).slice(-5).join('\n')}`);
   reel.beats.slice(0, 6).forEach((b, i) => say(`  ${i + 1}: ${b.cap}  (${b.obj})`));
   bar('reel', 2, 3, 'frames ready');

@@ -2,6 +2,9 @@
 
 Newest first.
 
+## 1.6.1
+- If your computer goes to sleep while a reel is being made, the studio notices when it wakes up and starts that reel again by itself. Before, it could wait for ever without a word.
+
 ## 1.6.0
 - Music: eight new recordings with a real orchestra, a string quartet and a piano join the four piano tracks. The studio picks one that fits what the reel is about, and the last reels never share one. All are in the public domain, so you can use them in videos you post and sell.
 
