@@ -59,7 +59,6 @@ const COLOURS = {white: '#F4F7FF', 'ice white': '#F4F7FF', gold: '#F0B93A', blue
 const colour = (v) => (v ? COLOURS[String(v).toLowerCase().trim()] ?? String(v).trim() : undefined);
 const LOOKS = {lines: {style: 'wire', look: '3d'}, solid: {style: 'solid', look: '3d'}, flat: {style: 'wire', look: '2d'}};
 const lookName = (p) => (p?.style === 'solid' ? 'solid 3D' : p?.look === '2d' ? 'flat 2D' : 'glowing lines');
-const MUSIC = ['calm', 'bright', 'playful', 'tender'];
 const lastRows = (n = 5) => { try { return fs.readFileSync(at('.fes', 'history.jsonl'), 'utf8').split('\n').filter(Boolean).slice(-n).map((l) => JSON.parse(l)); } catch { return []; } };
 const seconds = (file) => { const m = String(ffmpeg(here, ['-hide_banner', '-i', file]).stderr).match(/Duration: (\d+):(\d+):([\d.]+)/); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : 0; };
 
@@ -91,7 +90,8 @@ const loadReel = async () => {
     if (brand.font) reel.font ??= brand.font;
   } else if (profile.color) reel.color ??= profile.color;
   reel.sound ??= true;
-  if (reel.music === undefined) { const used = lastRows(1)[0]?.music; reel.music = MUSIC[(MUSIC.indexOf(used) + 1) % MUSIC.length]; } // a different track from last time
+  const {MUSIC, pickMusic} = await import(pathToFileURL(at('music.mjs')).href);
+  if (reel.music === undefined) reel.music = pickMusic(reel, lastRows(12).map((r) => r.music)); // it fits what the reel is about and differs from the last reels
   if (JSON.stringify(reel) !== before) writeJson(at('reel.json'), reel);
   const {exists, moveProblem, sceneProblem} = await import(pathToFileURL(at('objects.mjs')).href);
   const {GOODS} = await import(pathToFileURL(at('src', 'kit', 'scene-rules.mjs')).href);

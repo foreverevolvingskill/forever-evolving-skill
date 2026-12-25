@@ -1,10 +1,29 @@
-Music in this folder: excerpts (first 34 seconds, with fades) from
-"The Open Goldberg Variations" (J.S. Bach, BWV 988), performed by Kimiko Ishizaka.
-Released into the public domain under Creative Commons Zero (CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
-Source: https://archive.org/details/OpenGoldbergVariations (licence as shown there on 22 Dec 2026)
-No credit is required.
+Music in this folder. Every track is an excerpt of 34 seconds, with fades. The composers died long ago and the recordings
+themselves were released into the public domain, so you may use them in videos you post and sell. No credit is required.
 
-calm.mp3     Aria
-bright.mp3   Variatio 1
-playful.mp3  Variatio 4
-tender.mp3   Variatio 13
+1. Piano: "The Open Goldberg Variations" (J.S. Bach, BWV 988), performed by Kimiko Ishizaka.
+   Creative Commons Zero (CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
+   Source: https://archive.org/details/OpenGoldbergVariations (licence as shown there on 22 Dec 2026)
+
+calm.mp3      Aria
+bright.mp3    Variatio 1
+playful.mp3   Variatio 4
+tender.mp3    Variatio 13
+
+2. Orchestra, string quartet and piano: the recordings of the Musopen project, paid for by the public in 2010 to 2012 "to
+   purchase and release music to the public domain". Marked Public Domain (Public Domain Mark 1.0, no known copyright):
+   https://creativecommons.org/publicdomain/mark/1.0/
+   Sources: https://archive.org/details/musopen-dvd and https://archive.org/details/MusopenCollectionAsFlac
+   (licence as shown on both on 25 Dec 2026). Levels were evened out; nothing else was changed.
+
+morning.mp3   Edvard Grieg, Peer Gynt Suite No. 1, Morning (orchestra)
+waltz.mp3     Pyotr Ilyich Tchaikovsky, Symphony No. 6, second movement (orchestra)
+overture.mp3  Wolfgang Amadeus Mozart, overture to The Marriage of Figaro (orchestra)
+river.mp3     Bedrich Smetana, Vltava (orchestra)
+sunny.mp3     Felix Mendelssohn, Symphony No. 4 "Italian", first movement (orchestra)
+quick.mp3     Joseph Haydn, String Quartet Op. 64 No. 5 "The Lark", finale (string quartet)
+evening.mp3   Alexander Borodin, String Quartet No. 2, Nocturne (string quartet)
+singing.mp3   Franz Schubert, Piano Sonata in A major D. 664, first movement (piano)
+
+Good to know: Instagram, TikTok and YouTube compare sounds automatically, and famous classical pieces are sometimes mistaken
+for somebody else's recording. If that happens, dispute it: name this recording and the source above.

@@ -2,6 +2,9 @@
 
 Newest first.
 
+## 1.6.0
+- Music: eight new recordings with a real orchestra, a string quartet and a piano join the four piano tracks. The studio picks one that fits what the reel is about, and the last reels never share one. All are in the public domain, so you can use them in videos you post and sell.
+
 ## 1.5.0
 - Three more small businesses can tell their story. A burger place: the bar, a burger that drops together layer by layer, and a hand that strikes the old price on a chalkboard. A taxi: the airport pick-up, the ride through the city and a meter that locks your price. A furniture shop: the showroom, a sofa with a sleeping cat, and two movers who carry it in.
 - New scenes: `Burger`, `Board`, `Sofa`, `Airport`, `Ride` and `Meter`. `Shop`, `Delivery` and `Order` now draw what you sell.

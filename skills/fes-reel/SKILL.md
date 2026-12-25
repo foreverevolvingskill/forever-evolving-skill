@@ -100,7 +100,7 @@ Write `fes-studio/reel.json`:
 - `move` (optional, per beat): see "Make it do something".
 - `show`, `was`, `labels`, `sign`, `board` (only for the ready scenes): see "Show their own thing".
 - `frames` (optional, per beat): 30 per second, default 66.
-- Leave out colour, music and sound: the studio fills them in from what they chose, and picks a different piano track from last time. If they name a colour in words for this reel, add `"color"` with a clear, bright hex (orange `#FF8A1F`, green `#3DDC84`, red `#FF4D4D`, purple `#A78BFA`).
+- Leave out colour, music and sound: the studio fills them in from what they chose, and picks music that fits the idea and differs from the last reels. If they name a colour in words for this reel, add `"color"` with a clear, bright hex (orange `#FF8A1F`, green `#3DDC84`, red `#FF4D4D`, purple `#A78BFA`).
 
 Beat 1 must carry the sting: if someone saw only beat 1, would they stay?
 
@@ -157,7 +157,7 @@ No menu, no other question. They will say what they want next.
 
 ## Sound
 
-**Music.** Four piano tracks ship with the skill: `calm`, `bright`, `playful`, `tender`. The studio picks one that differs from the last reel; set `"music"` yourself when one clearly fits the idea better, or `"music": "none"` if they ask for no music. It sits quietly under a voice and fades out at the end. Never download music.
+**Music.** Twelve tracks ship with the skill, all in the public domain: free to use in videos they post and sell. Orchestra: `morning` (a sunrise that opens up), `waltz` (elegant, warm), `overture` (fast, festive), `river` (a long journey), `sunny` (bright, on the move). String quartet: `quick` (light), `evening` (tender, homely). Piano: `singing` (a friendly song), `calm`, `bright`, `playful`, `tender`. The studio picks one that fits what the reel is about and that the last reels did not have. Set `"music"` yourself only when the idea clearly has another mood or they ask for other music, and `"music": "none"` if they ask for none. If an app mistakes a track for somebody else's recording, `public/music/CREDITS.txt` names the source for the dispute. It sits quietly under a voice and fades out at the end. Never download music.
 
 **Effects.** Five sounds are made by code on this computer: `whoosh`, `impact`, `riser`, `pop`, `tap`. A soft whoosh is added on every change of beat, and a beat can carry one sound at a frame: `{"sfx": "impact", "sfxAt": 36}`. Match a sound to a visible motion, never repeat the same sound on every beat. The moves land on a fixed frame, which is where an `impact` or `tap` belongs: `stack` at 25, `double` at 36, `hop` at 43. In the scenes: `CountUp` lands at 32, `Price` is struck at 17 and lands at 29, the words of `BigWords` land at 8, 15 and 22. No chimes, dings or beeps, ever. `"sound": false` turns effects off.
 
