@@ -1,20 +1,19 @@
 # Install
 
-## The easy way: let Claude do it
-
 You need the Claude desktop app and a paid Claude plan.
+
+1. In the Claude desktop app go to **Plugins**, then **Add**, then **Upload plugin**, and choose this zip file.
+   On a Mac, if Safari unzips the file, download it again with Chrome.
+2. Start a Claude Code session in the folder where you want your videos.
+3. Say: **set up the forever evolving skill**.
+
+## You can also let Claude install it
 
 1. Make a new empty folder, for example `My reels`, and put the zip in it. If your Mac already unzipped it, put the unzipped folder in there instead.
 2. In the Claude desktop app, open the **Code** tab, choose that folder and start a new session.
 3. Say: **install the skill in this folder**. If Claude asks to unzip the files, say yes.
 
 Claude goes straight on with the setup. From then on, open this same folder and say what your reel is about.
-
-## The other way: upload it
-
-1. In the Claude desktop app go to **Plugins**, then **Add**, then **Upload plugin**, and choose this zip file.
-   On a Mac, if Safari unzips the file, download it again with Chrome.
-2. Start a Claude Code session in the folder where you want your videos, and say: **set up the forever evolving skill**.
 
 ## From GitHub
 
