@@ -4,7 +4,7 @@ description: Show your Forever Evolving Skill version, say how new versions reac
 
 Say almost nothing: paste what the script prints and stop.
 
-1. Find the skill's root folder: the folder that holds this file's `commands` folder (in Claude Code it is `${CLAUDE_PLUGIN_ROOT}`).
+1. Find the skill's root folder: the folder that holds this file's `commands` folder (for an uploaded plugin it is `${CLAUDE_PLUGIN_ROOT}`; installed from a zip in the folder it is `.claude`).
 2. From the user's project folder run `node "<skill root>/scripts/update.mjs" --studio fes-studio` (leave `--studio fes-studio` out if there is no `fes-studio` folder).
 3. Paste its output exactly. It is the version, one line on how new versions arrive today, and one line about the studio.
 

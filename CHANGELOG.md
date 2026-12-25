@@ -3,6 +3,7 @@
 Newest first.
 
 ## 1.4.0
+- Easier to install: put the zip in a new folder, open the folder in Claude and say "install the skill in this folder". Claude does the rest. Uploading it under Plugins still works.
 - Four new scenes that tell the story of a small shop: `Shop` (your shop front with your name on it and a cat in the window), `Bouquet` (flowers spring out of the paper and a bow ties itself), `Delivery` (a rider on a bike) and `Order` (a hand taps the button on a phone).
 - They work for any shop: name the icons of what you sell.
 

@@ -38,8 +38,8 @@ const cfg = readJson(path.join(home, 'channel.json'));
 if (!cfg?.base) {
   say(`${label()}.`);
   say(EDITION === 'premium'
-    ? 'New versions arrive by email as a new zip for now. Upload it the same way you installed this one.'
-    : 'To update: if you installed from GitHub, type /plugin, open the Installed tab, pick this skill and choose Update now. Otherwise download the new zip and upload it again.');
+    ? 'New versions arrive by email as a new zip for now. Install it the same way you installed this one.'
+    : 'To update: if you installed from GitHub, type /plugin, open the Installed tab, pick this skill and choose Update now. Otherwise download the new zip and install it the same way again.');
 } else if (/^https?:/.test(cfg.base)) {
   say(`${label()}. Online updates are not switched on yet, so nothing was downloaded.`);
 } else {
