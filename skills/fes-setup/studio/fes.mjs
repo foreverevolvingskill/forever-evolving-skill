@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {engineDir, ffmpeg, system, toolProblem} from './ffmpeg.mjs';
-import {patient} from './patient.mjs';
+import {patient, STUCK} from './patient.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const at = (...p) => path.join(here, ...p);
@@ -57,7 +57,7 @@ const needReady = () => {
 /** draw or render with the graphics path that worked in setup */
 const graphics = (gl = readJson(at('.fes', 'ready.json'))?.gl) => (gl && !process.env.REMOTION_GL ? {env: {...process.env, REMOTION_GL: gl}} : {});
 // draw the numbered frames. It says nothing while it works, so it only counts as stuck when nothing comes for 3 minutes after the computer slept.
-const draw = (opts) => patient(process.execPath, [at('frames.mjs')], {cwd: here, afterSleep: 180, quiet: Infinity, ...opts});
+const draw = async (opts) => { const f = await patient(process.execPath, [at('frames.mjs')], {cwd: here, afterSleep: 180, quiet: Infinity, ...opts}); if (f.stuck) stop(STUCK); return f; };
 const COLOURS = {white: '#F4F7FF', 'ice white': '#F4F7FF', gold: '#F0B93A', blue: '#39A0FF', 'neon blue': '#39A0FF', pink: '#FF4FA3', 'hot pink': '#FF4FA3', orange: '#FF8A1F', green: '#3DDC84', red: '#FF4D4D', purple: '#A78BFA'};
 const colour = (v) => (v ? COLOURS[String(v).toLowerCase().trim()] ?? String(v).trim() : undefined);
 const LOOKS = {lines: {style: 'wire', look: '3d'}, solid: {style: 'solid', look: '3d'}, flat: {style: 'wire', look: '2d'}};
@@ -238,6 +238,7 @@ if (cmd === 'setup') {
   fs.mkdirSync(at('.fes'), {recursive: true});
   fs.writeFileSync(at('.fes', 'last-check.txt'), lines.join('\n') + '\n');
   const video = (lines.find((l) => l.startsWith('finished video: ')) || '').slice(16);
+  if (lines.some((l) => l.includes(STUCK))) stop(STUCK);
   if (r.status !== 0 || !video || !fs.existsSync(at(video))) {
     for (const l of lines.filter((x) => !x.startsWith('[ok]'))) say(l);
     if (r.stderr?.trim()) say(r.stderr.trim().split(/\r?\n/).slice(-4).join('\n'));

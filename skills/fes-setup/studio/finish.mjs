@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {ffmpeg, toolProblem} from './ffmpeg.mjs';
-import {patient} from './patient.mjs';
+import {patient, STUCK} from './patient.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const rel = (p) => path.relative(here, p).split(path.sep).join('/');
@@ -46,12 +46,13 @@ const render = async (privateTemp) => {
   const r = await patient(process.execPath, args, {cwd: here, env});
   restarts += r.restarts;
   const ok = r.status === 0 && fs.existsSync(raw) && fs.statSync(raw).size > 1000;
-  return {ok, log: `${r.stdout || ''}\n${r.stderr || ''}`};
+  return {ok, stuck: r.stuck, log: `${r.stdout || ''}\n${r.stderr || ''}`};
 };
 let r = await render(process.platform === 'win32');
 let tries = 1;
-if (!r.ok) { tries = 2; r = await render(false); } //              one quiet second try
+if (!r.ok && !r.stuck) { tries = 2; r = await render(false); } //              one quiet second try
 sweep(tmpRoot);
+if (r.stuck) { fs.rmSync(work, {recursive: true, force: true}); fail(STUCK); }
 if (!r.ok) {
   const tail = r.log.split(/\r?\n/).filter((l) => l.trim() && !/^Rendered \d+\/\d+/.test(l.trim())).slice(0, 8).join('\n');
   fs.rmSync(work, {recursive: true, force: true});

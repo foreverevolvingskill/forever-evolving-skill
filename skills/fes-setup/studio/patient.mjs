@@ -41,8 +41,11 @@ const once = (file, args, {cwd, env, afterSleep, quiet}) => new Promise((done) =
   child.on('close', (code) => end(stuck ? 1 : code ?? 1));
 });
 
-// run the job; a stuck one is begun again, at most `again` times. restarts says how often that was needed.
-export const patient = async (file, args, {cwd, env = process.env, afterSleep = 60, quiet = 300, again = 3} = {}) => {
+// what we tell the user when it stood still twice
+export const STUCK = 'the work stood still twice, probably because the computer went to sleep: keep it awake and run the same command again.';
+
+// run the job; a stuck one is begun again once. If that one gets stuck too, `stuck` is true and the caller stops with STUCK.
+export const patient = async (file, args, {cwd, env = process.env, afterSleep = 60, quiet = 300, again = 1} = {}) => {
   let r, restarts = 0;
   for (;;) {
     r = await once(file, args, {cwd, env, afterSleep, quiet});
